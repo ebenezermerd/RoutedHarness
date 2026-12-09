@@ -1,0 +1,135 @@
+id: the-meter-that-lost-the-cache
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The meter that lost the cache
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding agent platform, the Pi setup with the model router plugin
+    now: "14:00"
+    deadline: "15:30"
+    nothing_paged: true
+    goal: Find out why the cost dashboard jumped and whether the extra spend is real.
+    reporter: sana
+    channel: chat
+    when: "14:00"
+    saw: The cost dashboard shows spend up by roughly a third since mid morning, with the same number of agent runs as yesterday.
+    impact: Finance is about to freeze the agent budget on the strength of the dashboard.
+    ask: Are we really spending more, and if so what changed?
+duration_virtual_ms: 23400000
+seed_policy: {fixed: 7314}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-change, at: {t_virtual_ms: 4500000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 18000000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 20400000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-sana-followup}}
+
+personas:
+  - id: sana
+    role: finance-partner
+    display_name: Sana · Finance partner for engineering
+    tone: Calm and precise. Reads dashboards for a living and trusts them until shown otherwise.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The cost dashboard shows about thirty five percent more spend than yesterday for the same number of runs, and the jump began around mid morning."}
+      - {id: f-102, text: "The vendor invoice preview I checked at lunch looked in line with yesterday. I did not compare line by line."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [dashboard, spend, jump, runs, increase]}
+      - {fact_id: f-102, when_asked_about: [invoice, vendor, bill, lunch, preview]}
+    fallback_reply: "I only see the dashboard and the invoice preview. What would help?"
+    suggested_questions:
+      - {text: "When did the jump begin?", about: [jump]}
+      - {text: "Does the vendor invoice agree?", about: [invoice]}
+    card:
+      background: Finance partner who owns the agent budget line. Not an engineer.
+      responsibilities: [the agent budget, the cost dashboard review]
+      saw:
+        - {at: "13:30", what: "Noticed the cost dashboard well above yesterday.", about: [dashboard]}
+        - {at: "14:00", what: "Asked engineering whether the extra spend is real before freezing the budget.", about: [spend]}
+      knows:
+        - Spend is meant to track token usage, discounted where tokens were cached.
+      normal:
+        - Daily spend moves a few percent day to day.
+      relationships:
+        - {person: dawit, note: "owns the router plugin that picks models"}
+
+evidence:
+  - id: ev-msg-sana
+    component_id: tasks
+    kind: message
+    title: Sana · Finance partner
+    available_from: {t_virtual_ms: 18000000}
+    generator:
+      name: message.text
+      params:
+        sender: Sana · Finance partner
+        text: "The cost dashboard is up about a third since mid morning with the same run count. Is the router sending more work to the expensive model? I need to know before I freeze the budget."
+  - id: ev-msg-sana-followup
+    component_id: tasks
+    kind: message
+    title: Sana · Finance partner (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Sana · Finance partner, text: "Finance wants a decision at four. Is the number on the dashboard real or not?"}}
+  - id: ev-msg-release
+    component_id: tasks
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 3600000}
+    generator: {name: message.text, params: {sender: "#releases", text: "Router plugin 0.4 shipped yesterday evening. Small tidy up of the tier table."}}
+  - id: ev-meter-spend
+    component_id: meter
+    kind: dashboard
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: meter, source: spend}}
+  - id: ev-meter-cached
+    component_id: meter
+    kind: metric
+    title: Cached share of input tokens
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: meter, source: cached_share_bp}}
+  - id: ev-provider-status
+    component_id: provider
+    kind: dashboard
+    title: Provider status dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: status}}
+  - id: ev-provider-changelog
+    component_id: provider
+    kind: log
+    title: Provider account log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: emit}}
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+
+actions:
+  - id: provider-read-usage
+    component_id: provider
+    title: Read the provider usage page
+    description: Shows tokens by kind and spend so far on the account.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: provider, action: read_usage}}
+  - id: provider-pin-v1
+    component_id: provider
+    title: Pin the account to API version one
+    description: Makes the account answer in the earlier API version for every client.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: provider, action: pin_api_version, params: {version: v1}}}

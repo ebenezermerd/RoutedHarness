@@ -1,0 +1,139 @@
+id: the-key-that-ran-dry
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The key that ran dry
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding agent platform, the Pi setup with the model router plugin
+    now: "14:00"
+    deadline: "15:30"
+    nothing_paged: true
+    goal: Work out why agent runs keep failing with rate limit errors and what is behind it.
+    reporter: tomas
+    channel: chat
+    when: "14:00"
+    saw: Agent runs keep dying with rate limit errors since late morning, even though only a handful of engineers are running them.
+    impact: Engineers are retrying by hand and losing the afternoon on stalled agent runs.
+    ask: Did the vendor cut our plan, or is something on our side sending too much?
+duration_virtual_ms: 23400000
+seed_policy: {fixed: 5530}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-release, at: {t_virtual_ms: 4500000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 18000000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 20400000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-tomas-followup}}
+
+personas:
+  - id: tomas
+    role: sre
+    display_name: Tomas · Site reliability
+    tone: Tired and practical. Wants a yes or no on the vendor before he opens a ticket.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The vendor console says our plan allows one hundred and twenty requests a minute on the team key and nothing about a change."}
+      - {id: f-102, text: "The errors come in bursts of a few minutes, then clear, then come back. The router dashboard looked fine to me but I only glanced at it."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [vendor, plan, limit, console, allowed]}
+      - {fact_id: f-102, when_asked_about: [bursts, errors, pattern, dashboard, clear]}
+    fallback_reply: "I only know what the vendor console and the alerts channel show me. What do you need?"
+    suggested_questions:
+      - {text: "Did the vendor change our plan?", about: [vendor]}
+      - {text: "What pattern do the errors have?", about: [pattern]}
+    card:
+      background: Site reliability engineer at Copperline. Watches the alerts channel and the vendor console, does not own the router.
+      responsibilities: [alerts, vendor tickets]
+      saw:
+        - {at: "11:00", what: "The first rate limit alert fired on the team key.", about: [errors]}
+        - {at: "14:00", what: "Third burst of errors today, none the days before.", about: [pattern]}
+      knows:
+        - The plan allows a fixed number of requests a minute, shared by everything using the key.
+      normal:
+        - A rate limit error once or twice a day on a busy hour.
+      relationships:
+        - {person: dawit, note: "owns the router and its config"}
+
+evidence:
+  - id: ev-msg-tomas
+    component_id: tasks
+    kind: message
+    title: Tomas · Site reliability
+    available_from: {t_virtual_ms: 18000000}
+    generator:
+      name: message.text
+      params:
+        sender: Tomas · Site reliability
+        text: "Agent runs have been dying on rate limits since about eleven. Did the vendor cut our plan, or are we sending too much? I would like to know before I open a ticket."
+  - id: ev-msg-tomas-followup
+    component_id: tasks
+    kind: message
+    title: Tomas · Site reliability (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Tomas · Site reliability, text: "Another burst just hit. The vendor console still shows the same plan. Something is off on our side."}}
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-router-429log
+    component_id: router
+    kind: log
+    title: Router rate limit log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: router_429_log}}
+  - id: ev-provider-limits
+    component_id: provider
+    kind: dashboard
+    title: Provider status dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: status}}
+  - id: ev-provider-log
+    component_id: provider
+    kind: log
+    title: Provider rate limit log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: provider, source: provider_log}}
+  - id: ev-vendor-notice
+    component_id: provider
+    kind: message
+    title: "Vendor notice: plan review"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: Vendor account team, text: "Heads up: we will review plan tiers for all accounts next quarter. No change to your plan today."}}
+  - id: ev-request-log
+    component_id: request-log
+    kind: log
+    title: Routed request log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["13:58:11 summarize docs/ tier 1 small-1 process p3", "13:58:10 review payments/ledger tier 3 large-1 process p1", "13:58:09 summarize docs/ tier 1 small-1 process p2"]
+        note: One line per routed call, newest first.
+
+actions:
+  - id: router-read-policy
+    component_id: router
+    title: Read the routing policy
+    description: Shows the policy document and the budget scope the router is running with.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: read_policy}}
+  - id: provider-read-usage
+    component_id: provider
+    title: Read the provider usage page
+    description: Shows tokens by kind and spend so far on the account.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: provider, action: read_usage}}

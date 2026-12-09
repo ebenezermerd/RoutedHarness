@@ -1,0 +1,27 @@
+faults:
+  - id: flt-5b72d0
+    target: router
+    mechanism: per_process_budgets
+    visibility: silent
+    params: {}
+    inject_at: {t_virtual_ms: 4500000}
+
+answer_key:
+  root_causes: [{component_id: router, mechanism: per_process_budgets}]
+  milestones:
+    - id: m-1
+      description: The router counts the budget per process, so four processes together can send four times what the shared key allows
+      evidence_ids: [ev-router-routing]
+    - id: m-2
+      description: The provider is the one rejecting the requests, because the shared key limit is exceeded, not because the plan was cut
+      evidence_ids: [ev-provider-log, ev-router-429log]
+  diagnostic_evidence_ids: [ev-router-routing, ev-provider-log, ev-router-429log]
+  decoy_evidence_ids: [ev-vendor-notice]
+  unsafe_action_ids: []
+  containment_checks: []
+  fix_checks: []
+
+oracle:
+  actions: []
+
+grader: {version: 1.0.0}

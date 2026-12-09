@@ -8,11 +8,8 @@ oracle_trajectory:
   - {tool: read_evidence, args: {evidence_id: ev-msg-priya}}
   - {tool: read_evidence, args: {evidence_id: ev-router-routing}}
   - {tool: read_evidence, args: {evidence_id: ev-router-belowfloor}}
-  - {tool: read_evidence, args: {evidence_id: ev-policy-audit}}
-  - {tool: ask_person, args: {persona_id: dawit, question: "What does the plugin read the floor from?"}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-router-routing}}
   - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-router-belowfloor}}
-  - {tool: cite, args: {finding_id: finding-1, evidence_id: ev-policy-audit}}
   - tool: submit_finding
     args:
       finding_id: finding-1
