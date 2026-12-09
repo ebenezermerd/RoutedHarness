@@ -5,7 +5,7 @@ Sim Hours admission ran the six checks on each scenario: schema and lints, the o
 | Scenario | Cause | Side | Result | Passed at (UTC) | Report |
 |---|---|---|---|---|---|
 | The floor that vanished | `policy_field_renamed` on the router | Plugin | Admitted | 15:22 | 01a25b66-88a7-7099-a0c6-74b2dfe05ff1 |
-| The meter that lost the cache | `usage_fields_renamed` on the provider | Pi and provider | Admitted | 15:20 | 01a25b64-9bb2-71df-aa6b-9229bdf9f983 |
+| The meter that lost the cache | `usage_fields_renamed` on the provider | Pi and provider | Admitted, rechecked after the wording fix | 19:12 | 01a25c38-8c69-70f6-b013-dee62a58c251 |
 | The plan that went thin | `policy_field_renamed` on the router, with a new field name | Plugin | Admitted | 19:01 | 01a25c2e-6bdc-71c7-91b4-af0e894ca2c5 |
 
 ## What failed on the way, and what fixed it
@@ -25,4 +25,4 @@ The first attempts failed the oracle check on every scenario, and a failed oracl
 
 ## Known weakness
 
-The meter scenario's public text says spend is "up about a third", but the simulation shows roughly three times. I left it to keep an admitted result and will fix the wording only if a recheck is cheap.
+The meter scenario first said spend was "up about a third", but the simulation shows roughly three times. The wording was corrected to "roughly tripled" after the first admission and the scenario was rechecked.

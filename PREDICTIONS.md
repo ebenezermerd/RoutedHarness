@@ -20,7 +20,7 @@ This replaced my first idea, a provider rate limit cut, which the platform could
 
 Probability: **0.6**.
 
-The provider moves the account to its newer API version, the usage object names cached tokens differently, and the meter reads zero cached tokens and bills them at full price. The spend looks a third higher and nothing real changed. This one matters to the plugin directly, because the plugin's switch price depends on how many tokens are cached: if it reads the same renamed field, it will think the cache is cold and happily switch models when a switch would waste a warm cache. The trace records cached tokens next to every decision, so a drop to zero stands out. I hold it at 0.6 because the plugin cannot tell a cold cache from a misread one unless it checks the provider version, and I have not designed that check yet.
+The provider moves the account to its newer API version, the usage object names cached tokens differently, and the meter reads zero cached tokens and bills them at full price. The spend looks about three times higher and nothing real changed. This one matters to the plugin directly, because the plugin's switch price depends on how many tokens are cached: if it reads the same renamed field, it will think the cache is cold and happily switch models when a switch would waste a warm cache. The trace records cached tokens next to every decision, so a drop to zero stands out. I hold it at 0.6 because the plugin cannot tell a cold cache from a misread one unless it checks the provider version, and I have not designed that check yet.
 
 ## What I am least sure about
 

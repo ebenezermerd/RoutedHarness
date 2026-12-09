@@ -15,7 +15,7 @@ brief:
     reporter: sana
     channel: chat
     when: "14:00"
-    saw: The cost dashboard shows spend up by roughly a third since mid morning, with the same number of agent runs as yesterday.
+    saw: The cost dashboard shows spend roughly tripled since mid morning, with the same number of agent runs as yesterday.
     impact: Finance is about to freeze the agent budget on the strength of the dashboard.
     ask: Are we really spending more, and if so what changed?
 duration_virtual_ms: 23400000
@@ -52,7 +52,7 @@ personas:
       responsibilities: [the agent budget, the cost dashboard review]
       saw:
         - {at: "13:30", what: "Noticed the cost dashboard well above yesterday.", about: [dashboard]}
-        - {at: "14:00", what: "The cost dashboard shows spend up by roughly a third since mid morning, with the same number of agent runs as yesterday.", about: [spend]}
+        - {at: "14:00", what: "The cost dashboard shows spend roughly tripled since mid morning, with the same number of agent runs as yesterday.", about: [spend]}
       knows:
         - Spend is meant to track token usage, discounted where tokens were cached.
       normal:
@@ -68,7 +68,7 @@ evidence:
       name: message.text
       params:
         sender: Sana · Finance partner
-        text: "The cost dashboard is up about a third since mid morning with the same run count. Is the router sending more work to the expensive model? I need to know before I freeze the budget."
+        text: "The cost dashboard has roughly tripled since mid morning with the same run count. Is the router sending more work to the expensive model? I need to know before I freeze the budget."
   - id: ev-msg-sana-followup
     component_id: tasks
     kind: message
