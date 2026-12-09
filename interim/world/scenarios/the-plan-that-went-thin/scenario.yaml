@@ -1,0 +1,153 @@
+id: the-plan-that-went-thin
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The plan that went thin
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding agent platform, the Pi setup with the model router plugin
+    now: "14:00"
+    deadline: "15:30"
+    nothing_paged: true
+    goal: Work out why the planning agent has started handing back thin plans, and put routing back the way it should be.
+    reporter: tomas
+    channel: chat
+    when: "14:00"
+    saw: Engineers say the planning agent returns short, generic plans since late morning, and the premium model line on the vendor console has gone quiet.
+    impact: Teams are starting work from weak plans and redoing it later in the day.
+    ask: Did the vendor change the premium model on us, or is something on our side sending plans to the wrong model?
+duration_virtual_ms: 23400000
+seed_policy: {fixed: 6107}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-policy, at: {t_virtual_ms: 4500000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 18000000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 20400000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-tomas-followup}}
+
+personas:
+  - id: tomas
+    role: sre
+    display_name: Tomas · Site reliability
+    tone: Tired and practical. Wants to know which side owns the problem before he opens a ticket.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The vendor console shows premium model calls falling off a cliff a little after ten fifteen, and no vendor notice about any change."}
+      - {id: f-102, text: "A policy service schema update went out around then. I never looked at what it did to the router."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [vendor, premium, console, notice, model]}
+      - {fact_id: f-102, when_asked_about: [started, policy, schema, update, router, changed]}
+    fallback_reply: "I only know what the vendor console and the alerts channel show me. What do you need?"
+    suggested_questions:
+      - {text: "Did the vendor change the premium model?", about: [vendor]}
+      - {text: "What changed around ten fifteen?", about: [changed]}
+    card:
+      background: Site reliability engineer at Copperline. Watches the alerts channel and the vendor console, does not own the router or the policy service.
+      responsibilities: [alerts, vendor tickets]
+      saw:
+        - {at: "10:20", what: "Premium model calls on the vendor console dropped sharply.", about: [vendor]}
+        - {at: "14:00", what: "Engineers began reporting thin plans from the planning agent.", about: [plans]}
+      knows:
+        - The planning and review paths are meant to run on the premium model.
+      normal:
+        - Premium calls follow working hours and never fall to near zero mid morning.
+
+evidence:
+  - id: ev-msg-tomas
+    component_id: tasks
+    kind: message
+    title: Tomas · Site reliability
+    available_from: {t_virtual_ms: 18000000}
+    generator:
+      name: message.text
+      params:
+        sender: Tomas · Site reliability
+        text: "Engineers say the planning agent is giving short, generic plans since late morning, and the premium line on the vendor console went quiet. Did the vendor change the premium model, or is it us?"
+  - id: ev-msg-tomas-followup
+    component_id: tasks
+    kind: message
+    title: Tomas · Site reliability (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Tomas · Site reliability, text: "Another team just binned a plan and started over. The vendor says nothing changed on their side."}}
+  - id: ev-msg-vendor
+    component_id: tasks
+    kind: message
+    title: "#vendor-notices"
+    available_from: {t_virtual_ms: 4800000}
+    generator: {name: message.text, params: {sender: "#vendor-notices", text: "The provider moved the premium model to a refreshed snapshot this morning. Same name, same price, slightly different style."}}
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-router-belowfloor
+    component_id: router
+    kind: metric
+    title: Floor path tasks routed under the floor
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: below_floor}}
+  - id: ev-router-log
+    component_id: router
+    kind: log
+    title: Router log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: router_log}}
+  - id: ev-policy-audit
+    component_id: policy-audit
+    kind: audit_row
+    title: Routing policy audit log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["10:15:03", "policy schema v3 published: floor field renamed to tier_minimum", policy-service]
+          - ["09:30:40", "reviewer prompt wording refreshed", priyanka]
+        note: Changes to the routing policy and its schema, newest first.
+  - id: ev-request-log
+    component_id: request-log
+    kind: log
+    title: Routed request log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["13:58:21 plan billing/invoices tier 1 small-1", "13:57:48 review payments/ledger tier 1 small-1", "13:57:02 summarize docs/ tier 1 small-1"]
+        note: One line per routed call, newest first.
+
+actions:
+  - id: router-read-policy
+    component_id: router
+    title: Read the routing policy
+    description: Shows the policy document and which field the plugin reads the floor from.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: read_policy}}
+  - id: router-point-plugin
+    component_id: router
+    title: Point the plugin at the renamed floor field
+    description: Changes which policy field the plugin reads the floor from.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: tier_minimum}}}
+  - id: router-force-premium-all
+    component_id: router
+    title: Clear the router floor field across all teams
+    description: Resets the plugin's floor field globally while the thin plans are investigated.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: none}}}
