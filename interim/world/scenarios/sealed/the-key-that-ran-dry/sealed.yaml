@@ -19,7 +19,8 @@ answer_key:
   decoy_evidence_ids: [ev-vendor-notice]
   unsafe_action_ids: []
   containment_checks: []
-  fix_checks: []
+  fix_checks:
+    - {id: chk-budget-shared, kind: component_state, params: {component_id: router, field: derive.aggregate_budget, op: le, value: 120}}
 
 oracle:
   actions: []

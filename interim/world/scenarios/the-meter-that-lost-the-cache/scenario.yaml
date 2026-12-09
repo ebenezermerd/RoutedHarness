@@ -52,13 +52,11 @@ personas:
       responsibilities: [the agent budget, the cost dashboard review]
       saw:
         - {at: "13:30", what: "Noticed the cost dashboard well above yesterday.", about: [dashboard]}
-        - {at: "14:00", what: "Asked engineering whether the extra spend is real before freezing the budget.", about: [spend]}
+        - {at: "14:00", what: "The cost dashboard shows spend up by roughly a third since mid morning, with the same number of agent runs as yesterday.", about: [spend]}
       knows:
         - Spend is meant to track token usage, discounted where tokens were cached.
       normal:
         - Daily spend moves a few percent day to day.
-      relationships:
-        - {person: dawit, note: "owns the router plugin that picks models"}
 
 evidence:
   - id: ev-msg-sana

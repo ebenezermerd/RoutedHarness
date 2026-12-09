@@ -52,13 +52,11 @@ personas:
       responsibilities: [alerts, vendor tickets]
       saw:
         - {at: "11:00", what: "The first rate limit alert fired on the team key.", about: [errors]}
-        - {at: "14:00", what: "Third burst of errors today, none the days before.", about: [pattern]}
+        - {at: "14:00", what: "Agent runs keep dying with rate limit errors since late morning, even though only a handful of engineers are running them.", about: [pattern]}
       knows:
         - The plan allows a fixed number of requests a minute, shared by everything using the key.
       normal:
         - A rate limit error once or twice a day on a busy hour.
-      relationships:
-        - {person: dawit, note: "owns the router and its config"}
 
 evidence:
   - id: ev-msg-tomas
