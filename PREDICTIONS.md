@@ -1,5 +1,27 @@
 # Predictions
 
-One probability per scenario that it happens in my own runs this week, with the reason. Written before any run, and not edited after the interim commit.
+Written on Dec 9 before any scenario result came back, and before the plugin exists. The plugin is not built yet, so every number here is a guess about the design I intend to build, not a measurement. I will mark each one right or wrong once the runs are in.
 
-Not written yet.
+The question for each scenario is the same one. If the Routed Harness plugin were running on Copperline's platform when this happened, how likely is it that its own trace and the `/route` command would let a person or an agent find the cause in the first hour?
+
+## The floor that vanished
+
+Probability the plugin's trace exposes the cause in the first hour: **0.8**.
+
+A policy schema update renames the floor field, the router plugin keeps reading the old name, and reviews on payments quietly run on the economy tier. This is the failure my own plugin is most exposed to, because the plugin also reads its floor from a policy file. The design keeps the policy in its own file, separate from the decision engines, and every routed call writes a JSONL line with the tier it chose and the floor it read. So a floor of zero next to a path named review shows up as one line, not a hunt. I lose twenty points because the line only helps if someone reads it, and the saving looks good on the dashboard, which is exactly why nobody goes looking.
+
+## The key that ran dry
+
+Probability: **0.55**.
+
+Each agent process counts the plan budget on its own, so four processes send four times what the shared key allows and the provider answers 429. The plugin prices every switch beforehand, but it does not rate limit; it only sees the 429 after the fact. The kill switch and the trace both help once someone looks, but nothing in the plugin names the shared key as the limit. The vendor notice about a plan review is a decoy built to make a reader blame the provider, and I expect a rushed reader to fall for it about as often as not.
+
+## The meter that lost the cache
+
+Probability: **0.6**.
+
+The provider moves the account to its newer API version, the usage object names cached tokens differently, and the meter reads zero cached tokens and bills them at full price. The spend looks a third higher and nothing real changed. This one matters to the plugin directly, because the plugin's switch price depends on how many tokens are cached: if it reads the same renamed field, it will think the cache is cold and happily switch models when a switch would waste a warm cache. The trace records cached tokens next to every decision, so a drop to zero stands out. I hold it at 0.6 because the plugin cannot tell a cold cache from a misread one unless it checks the provider version, and I have not designed that check yet.
+
+## What I am least sure about
+
+Whether these scenarios are admitted at all. The first one failed the platform's oracle check on a step I could not identify, so my predictions about solving them mean little if the scenarios are not valid. The probability that all three are admitted by the deadline: **0.5**.
