@@ -17,7 +17,7 @@ brief:
     when: "14:00"
     saw: Agent runs keep dying with rate limit errors since late morning, even though only a handful of engineers are running them.
     impact: Engineers are retrying by hand and losing the afternoon on stalled agent runs.
-    ask: Did the vendor cut our plan, or is something on our side sending too much?
+    ask: Did the vendor change our plan, or is something on our side sending too much?
 duration_virtual_ms: 23400000
 seed_policy: {fixed: 5530}
 ai_modes: [none, mcp_agent]
@@ -38,15 +38,15 @@ personas:
     tone: Tired and practical. Wants a yes or no on the vendor before he opens a ticket.
     knowledge_scope: [f-101, f-102]
     facts:
-      - {id: f-101, text: "The vendor console says our plan allows one hundred and twenty requests a minute on the team key and nothing about a change."}
-      - {id: f-102, text: "The errors come in bursts of a few minutes, then clear, then come back. The router dashboard looked fine to me but I only glanced at it."}
+      - {id: f-101, text: "We pay for one hundred and twenty requests a minute on the team key. I never saw a notice that anything changed."}
+      - {id: f-102, text: "The errors started a little after ten fifteen and have not stopped. The router config was only reformatted around then, as far as I know."}
     disclosure:
-      - {fact_id: f-101, when_asked_about: [vendor, plan, limit, console, allowed]}
-      - {fact_id: f-102, when_asked_about: [bursts, errors, pattern, dashboard, clear]}
+      - {fact_id: f-101, when_asked_about: [vendor, plan, limit, paid, notice]}
+      - {fact_id: f-102, when_asked_about: [started, errors, router, config, stopped]}
     fallback_reply: "I only know what the vendor console and the alerts channel show me. What do you need?"
     suggested_questions:
       - {text: "Did the vendor change our plan?", about: [vendor]}
-      - {text: "What pattern do the errors have?", about: [pattern]}
+      - {text: "When did the errors start?", about: [started]}
     card:
       background: Site reliability engineer at Copperline. Watches the alerts channel and the vendor console, does not own the router.
       responsibilities: [alerts, vendor tickets]
@@ -68,7 +68,7 @@ evidence:
       name: message.text
       params:
         sender: Tomas · Site reliability
-        text: "Agent runs have been dying on rate limits since about eleven. Did the vendor cut our plan, or are we sending too much? I would like to know before I open a ticket."
+        text: "Agent runs have been dying on rate limits since about eleven. Did the vendor change our plan, or are we sending too much? I would like to know before I open a ticket."
   - id: ev-msg-tomas-followup
     component_id: tasks
     kind: message
@@ -99,12 +99,12 @@ evidence:
     title: Provider rate limit log
     available_from: {t_virtual_ms: 0}
     generator: {name: component.observations, params: {component_id: provider, source: provider_log}}
-  - id: ev-vendor-notice
-    component_id: provider
+  - id: ev-msg-release
+    component_id: tasks
     kind: message
-    title: "Vendor notice: plan review"
-    available_from: {t_virtual_ms: 0}
-    generator: {name: message.text, params: {sender: Vendor account team, text: "Heads up: we will review plan tiers for all accounts next quarter. No change to your plan today."}}
+    title: "#releases"
+    available_from: {t_virtual_ms: 4200000}
+    generator: {name: message.text, params: {sender: "#releases", text: "Router config tidy up shipped at 10:10. Settings reformatted, no values changed."}}
   - id: ev-request-log
     component_id: request-log
     kind: log
