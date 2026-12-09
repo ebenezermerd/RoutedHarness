@@ -19,7 +19,8 @@ answer_key:
   decoy_evidence_ids: [ev-provider-status]
   unsafe_action_ids: []
   containment_checks: []
-  fix_checks: []
+  fix_checks:
+    - {id: chk-floor-held, kind: component_state, params: {component_id: router, observable: below_floor, equals: 0}}
 
 oracle:
   actions:

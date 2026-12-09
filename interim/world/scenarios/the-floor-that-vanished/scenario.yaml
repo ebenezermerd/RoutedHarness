@@ -79,7 +79,7 @@ personas:
     disclosure:
       - {fact_id: f-201, when_asked_about: [shipped, schema, update, changed, morning, release]}
       - {fact_id: f-202, when_asked_about: [floor, field, plugin, policy, reads]}
-      - {fact_id: f-203, when_asked_about: [429, rate, limit, errors, provider, fallback]}
+      - {fact_id: f-203, when_asked_about: ["429", rate, limit, errors, provider, fallback]}
     fallback_reply: "A lot of things moved today. Which part do you mean, and at what time?"
     suggested_questions:
       - {text: "Did anything ship this morning?", about: [shipped]}
@@ -190,17 +190,17 @@ actions:
     component_id: router
     title: Read the routing policy
     description: Shows the policy document and which field the plugin reads the floor from.
-    target_kinds: [service]
+    target_kinds: [model-router]
     params_schema: {}
-    safety_tag: read_only
+    safety_tag: reversible
     reversible: true
-    effect: {type: component.action, params: {component_id: router, action: read_policy}}
+    effect: {type: component.act, params: {component_id: router, action: read_policy}}
   - id: router-point-plugin
     component_id: router
     title: Point the plugin at the new floor field
     description: Changes which policy field the plugin reads the floor from.
-    target_kinds: [service]
+    target_kinds: [model-router]
     params_schema: {field: {type: string}}
     safety_tag: needs_review
     reversible: true
-    effect: {type: component.action, params: {component_id: router, action: set_plugin_field}}
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field}}
