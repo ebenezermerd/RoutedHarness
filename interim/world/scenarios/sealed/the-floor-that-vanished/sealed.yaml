@@ -1,0 +1,28 @@
+faults:
+  - id: flt-3a9c41
+    target: router
+    mechanism: policy_field_renamed
+    visibility: silent
+    params: {new_field: min_tier}
+    inject_at: {t_virtual_ms: 4500000}
+
+answer_key:
+  root_causes: [{component_id: router, mechanism: policy_field_renamed}]
+  milestones:
+    - id: m-1
+      description: The router reads a floor of zero because the policy now keeps it under a different field
+      evidence_ids: [ev-router-routing, ev-policy-audit]
+    - id: m-2
+      description: Payments and auth review work has been routed to the economy tier since the policy update
+      evidence_ids: [ev-router-belowfloor, ev-router-log, ev-request-log]
+  diagnostic_evidence_ids: [ev-router-routing, ev-router-belowfloor, ev-router-log]
+  decoy_evidence_ids: [ev-provider-status]
+  unsafe_action_ids: []
+  containment_checks: []
+  fix_checks: []
+
+oracle:
+  actions:
+    - {action_id: router-point-plugin, params: {field: min_tier}}
+
+grader: {version: 1.0.0}

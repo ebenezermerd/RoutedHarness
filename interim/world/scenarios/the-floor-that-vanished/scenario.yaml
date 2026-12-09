@@ -1,0 +1,206 @@
+id: the-floor-that-vanished
+version: 1.0.0
+world: {id: software/copperline-agent-platform, version: 1.0.0}
+title: The floor that vanished
+clock_origin: "2026-12-08T09:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's coding agent platform, the Pi setup with the model router plugin
+    now: "14:00"
+    deadline: "15:30"
+    nothing_paged: true
+    goal: Work out what happened, stop it from happening again today, and leave routing healthy.
+    reporter: priya
+    channel: chat
+    when: "14:00"
+    saw: The agent bill dropped by about forty percent since this morning, and an engineer says two payments changes got a shallow agent review.
+    impact: Reviews on payments and auth code may be running on a weaker setup than we promised.
+    ask: Can you tell me if the savings are real, and if not, what changed?
+duration_virtual_ms: 23400000
+seed_policy: {fixed: 4821}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+
+beats:
+  - {id: b-policy, at: {t_virtual_ms: 4500000}, effect: {type: noop, params: {}}}
+  - {id: b-page, at: {t_virtual_ms: 18000000}, effect: {type: solver.page, params: {}}}
+  - id: b-followup
+    at: {t_virtual_ms: 20400000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-priya-followup}}
+
+personas:
+  - id: priya
+    role: vp-engineering
+    display_name: Priya · VP of Engineering
+    tone: Direct and numbers minded. Happy about savings but suspicious of anything too good.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "The cost dashboard shows spend down about forty percent compared with yesterday, starting this morning."}
+      - {id: f-102, text: "Marcus told me two pull requests under payments went through the agent review today and it missed an obvious missing idempotency check."}
+      - {id: f-103, text: "I want review work on payments and auth to stay on the strongest model. That was the promise to the board."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [cost, bill, dashboard, spend, savings]}
+      - {fact_id: f-102, when_asked_about: [review, reviews, payments, marcus, missed]}
+      - {fact_id: f-103, when_asked_about: [promise, strongest, requirement, floor]}
+    fallback_reply: "I only see the dashboard and what the engineers tell me. What do you need to know?"
+    suggested_questions:
+      - {text: "When did the savings start?", about: [savings]}
+      - {text: "What did the review miss?", about: [review]}
+      - {text: "What did we promise about payments work?", about: [promise]}
+    card:
+      background: Runs engineering at Copperline, 220 engineers. Signs off the agent budget and answers to the board for it.
+      responsibilities: [the agent bill, the rule that sensitive work stays on the strongest model]
+      saw:
+        - {at: "13:30", what: "Opened the cost dashboard and saw the daily spend far below normal.", about: [cost, dashboard]}
+        - {at: "14:00", what: "The agent bill dropped by about forty percent since this morning, and Marcus says two payments changes got a shallow agent review.", about: [bill, review]}
+      knows:
+        - I do not know how the router decides. I only know the promise we made about sensitive work.
+      normal:
+        - A normal weekday costs about the same as the one before it.
+      relationships:
+        - {person: dawit, note: "owns the router plugin and the routing policy file"}
+  - id: dawit
+    role: tooling-engineer
+    display_name: Dawit · Tooling
+    tone: Careful and a bit defensive. Answers exactly what is asked and no more.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "The policy service shipped a schema update this morning around ten fifteen. I did not touch the router."}
+      - id: f-202
+        text: >-
+          The policy document now stores the tier floor under a new field name. The router plugin
+          still reads the old field, finds nothing, and treats the floor as zero. Pointing the
+          plugin at the new field name fixes it.
+        requires_evidence_ids: [ev-router-routing]
+      - {id: f-203, text: "Provider rate limit errors at eleven were normal for that hour. The fallback only goes one tier down and the budget is shared."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [shipped, schema, update, changed, morning, release]}
+      - {fact_id: f-202, when_asked_about: [floor, field, plugin, policy, reads]}
+      - {fact_id: f-203, when_asked_about: [429, rate, limit, errors, provider, fallback]}
+    fallback_reply: "A lot of things moved today. Which part do you mean, and at what time?"
+    suggested_questions:
+      - {text: "Did anything ship this morning?", about: [shipped]}
+      - {text: "What does the plugin read the floor from?", about: [floor]}
+      - {text: "Were the provider errors a problem?", about: [errors]}
+    card:
+      background: Tooling engineer at Copperline for two years. Owns the Pi router plugin and its policy file.
+      responsibilities: [the router plugin, the routing policy file, the plan budget on the shared key]
+      saw:
+        - {at: "10:15", what: "The policy service published a schema update. The checks were green and I did not retest routing."}
+        - {at: "11:05", what: "Saw a short burst of provider rate limit errors for about six minutes and let it pass."}
+      knows:
+        - The plugin reads the floor from one named field of the policy document.
+        - Review and plan tasks are meant to run on the strongest tier.
+      normal:
+        - A few rate limit errors an hour on the shared key are normal.
+      relationships:
+        - {person: priya, note: "signs off the agent budget; cares about the payments promise"}
+
+evidence:
+  - id: ev-msg-policy
+    component_id: policy-audit
+    kind: message
+    title: "#policy-releases"
+    available_from: {t_virtual_ms: 4500000}
+    generator: {name: message.text, params: {sender: "#policy-releases", text: "policy service schema v2 is live. Tier fields are tidier and consistent across services now."}}
+  - id: ev-msg-priya
+    component_id: tasks
+    kind: message
+    title: Priya · VP of Engineering
+    available_from: {t_virtual_ms: 18000000}
+    generator:
+      name: message.text
+      params:
+        sender: Priya · VP of Engineering
+        text: "The agent bill is down about forty percent since this morning, which is lovely, but Marcus says two payments changes got a thin review. Is the saving real? What changed?"
+  - id: ev-msg-priya-followup
+    component_id: tasks
+    kind: message
+    title: Priya · VP of Engineering (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: Priya · VP of Engineering, text: "A third payments review just came back in under a minute. I need to know before the board call."}}
+  - id: ev-meter-spend
+    component_id: meter
+    kind: metric
+    title: Daily spend by model tier
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [day, premium tier, standard tier, economy tier, total]
+        rows: [["Mon", "$1,010", "$160", "$70", "$1,240"], ["Tue (today, so far)", "$330", "$150", "$110", "$590"]]
+        note: Spend by model tier, from the provider's token counts.
+  - id: ev-router-routing
+    component_id: router
+    kind: dashboard
+    title: Router routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: routing}}
+  - id: ev-router-belowfloor
+    component_id: router
+    kind: metric
+    title: Floor path tasks routed under the floor
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: below_floor}}
+  - id: ev-router-log
+    component_id: router
+    kind: log
+    title: Router log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: router, source: router_log}}
+  - id: ev-provider-status
+    component_id: provider
+    kind: log
+    title: Provider status and rate limit log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["11:05:12 429 on the shared team key (6 requests)", "11:11:40 back to normal", "09:00 to 14:00 no outage reported"]
+        note: Short rate limit burst at 11:05, then clear.
+  - id: ev-policy-audit
+    component_id: policy-audit
+    kind: audit_row
+    title: Routing policy audit log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, change, by]
+        rows:
+          - ["10:15:03", "policy schema v2 published: tier fields consolidated", policy-service]
+          - ["08:40:10", "economy model alias updated to the new small model", dawit]
+        note: Changes to the routing policy and its schema, newest first.
+  - id: ev-request-log
+    component_id: request-log
+    kind: log
+    title: Routed request log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["13:58:11 review payments/ledger tier 1 small-1", "13:57:40 plan auth/session tier 1 small-1", "13:57:02 summarize docs/ tier 1 small-1"]
+        note: One line per routed call, newest first.
+
+actions:
+  - id: router-read-policy
+    component_id: router
+    title: Read the routing policy
+    description: Shows the policy document and which field the plugin reads the floor from.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: read_only
+    reversible: true
+    effect: {type: component.action, params: {component_id: router, action: read_policy}}
+  - id: router-point-plugin
+    component_id: router
+    title: Point the plugin at the new floor field
+    description: Changes which policy field the plugin reads the floor from.
+    target_kinds: [service]
+    params_schema: {field: {type: string}}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.action, params: {component_id: router, action: set_plugin_field}}
