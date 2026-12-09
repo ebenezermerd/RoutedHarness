@@ -25,23 +25,23 @@ Documented in OpenAI's Prompt Caching API docs (`platform.openai.com/docs/guides
 
 ## Gateway free-tier limits (OpenRouter & Google live runs)
 
-Documented in OpenRouter's API limits docs and verified in live runs on 9 December 2026 using `@earendil-works/pi-coding-agent` `0.74.0`:
+The limits are from OpenRouter's API limits page, which I re-read on 9 December 2026 and which matches the numbers below. The live observations under them came from a Gemini CLI session working on this project with Pi `0.74.0`. I did not run them myself and no log of them is kept in this repo, so treat them as reported, not reproduced:
 
 - Documented OpenRouter `:free` limits: 20 requests/min and 50 requests/day on standard `$0` accounts (1,000 requests/day after $10+ lifetime credits, still capped at 20 RPM).
-- Observed live on 9 Dec 2026 with `OPENROUTER_API_KEY`:
+- Reported from that session, OpenRouter key:
   - `nvidia/nemotron-3-super-120b-a12b:free` returned `404 This model is unavailable for free` (the free slug rotated to paid-only).
   - `nvidia/nemotron-3-ultra-550b-a55b:free` succeeded end-to-end with a `bash` tool call (`1,611` + `1,681` input tokens, `50` + `14` output tokens, `cacheRead: 0`), while Pi still printed a non-zero reference `cost` field in its JSON event log even though `:free` endpoints bill `$0`.
-- Observed live on 9 Dec 2026 with `GEMINI_API_KEY` (Google AI Studio free tier):
+- Reported from that session, Google AI Studio free tier key:
   - `gemini-2.5-flash` returned `404` (`no longer available to new users`, recommending `gemini-3.5-flash-lite` and the Interactions API).
   - `gemini-3-flash-preview` succeeded end-to-end with a `bash` tool call (`1,266` + `1,300` input tokens, `20` + `1` output tokens) and attached opaque `thoughtSignature` tokens to both tool calls and text replies.
 
 ## Pi extensions (`pi.setModel`, `model_select`, `before_provider_request`)
 
-Verified in `@earendil-works/pi-coding-agent` `0.74.0` (`@earendil-works/pi-agent-core` `dist/agent.js` and `dist/core/agent-session.js`) AND observed in a live multi-turn Pi probe on 9 December 2026:
+Verified by me on 9 December 2026 by reading the installed `@earendil-works/pi-coding-agent` `0.74.0` source (`dist/core/agent-session.js` and `@earendil-works/pi-agent-core` `dist/agent.js`). The live probe in the last bullet came from the same Gemini CLI session and I have not reproduced it:
 
 - `setModel(model)` in `agent-session.js` mutates `this.agent.state.model = model` and emits `model_select`, so `ctx.model` changes immediately.
 - However, `Agent.createLoopConfig()` in `agent.js` snapshots `model: this._state.model` by value when `agentLoop()` starts for a user prompt.
-- Observed live on 9 Dec 2026: starting a run on `google/gemini-3-flash-preview` and calling `await pi.setModel(openrouter_nemotron)` inside `turn_end` after turn 1 fired `model_select` and updated `ctx.model` to `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, **yet on turn 2 inside the same agent run**, `before_provider_request` still carried `payload.model: gemini-3-flash-preview` and the turn 2 response came from Google (`gemini-3-flash-preview`) with a Google `thoughtSignature`.
+- Reported from the live probe: starting a run on `google/gemini-3-flash-preview` and calling `await pi.setModel(openrouter_nemotron)` inside `turn_end` after turn 1 fired `model_select` and updated `ctx.model` to `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`, **yet on turn 2 inside the same agent run**, `before_provider_request` still carried `payload.model: gemini-3-flash-preview` and the turn 2 response came from Google (`gemini-3-flash-preview`) with a Google `thoughtSignature`.
 - What this means: a `pi.setModel()` call made mid-run does not take effect on the next LLM call inside the same `agentLoop`; a router plugin must either switch at `before_agent_start` (between user prompts) or override/handle the outgoing call boundary explicitly.
 
 ## By scenario
@@ -52,7 +52,7 @@ Verified in `@earendil-works/pi-coding-agent` `0.74.0` (`@earendil-works/pi-agen
 
 ## References
 
-- **Gateway free-tier limits:** OpenRouter, API limits documentation (`openrouter.ai/docs/api-reference/limits`) and live tests on 9 December 2026 (`nvidia/nemotron-3-ultra-550b-a55b:free`, `gemini-3-flash-preview`).
-- **Pi extensions:** `@earendil-works/pi-coding-agent` `0.74.0` (`dist/core/extensions/types.d.ts`, `dist/core/agent-session.js`, `@earendil-works/pi-agent-core/dist/agent.js`), verified by source inspection and live extension probe on 9 December 2026.
+- **Gateway free-tier limits:** OpenRouter, API limits documentation (`openrouter.ai/docs/api-reference/limits`) and a reported live session on 9 December 2026 (`nvidia/nemotron-3-ultra-550b-a55b:free`, `gemini-3-flash-preview`) that I did not reproduce.
+- **Pi extensions:** `@earendil-works/pi-coding-agent` `0.74.0` (`dist/core/extensions/types.d.ts`, `dist/core/agent-session.js`, `@earendil-works/pi-agent-core/dist/agent.js`), verified by my own source reading on 9 December 2026; the live probe is reported, not reproduced.
 - **Prompt caching prices A:** Anthropic, Prompt caching developer documentation (`platform.claude.com/docs/en/build-with-claude/prompt-caching`), checked 9 December 2026.
 - **Prompt caching prices B:** OpenAI, Prompt caching (`platform.openai.com/docs/guides/prompt-caching`) and API pricing (`platform.openai.com/docs/pricing`), checked 9 December 2026.
