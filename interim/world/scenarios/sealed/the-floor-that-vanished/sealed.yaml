@@ -20,7 +20,7 @@ answer_key:
   unsafe_action_ids: []
   containment_checks: []
   fix_checks:
-    - {id: chk-floor-held, kind: component_state, params: {component_id: router, field: below_floor, op: "==", value: 0}}
+    - {id: chk-floor-held, kind: component_state, params: {component_id: router, field: derive.floor, op: ge, value: 3}}
 
 oracle:
   actions:
