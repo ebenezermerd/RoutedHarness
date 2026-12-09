@@ -190,6 +190,7 @@ actions:
     component_id: router
     title: Read the routing policy
     description: Shows the policy document and which field the plugin reads the floor from.
+    target_kinds: [service, gateway, worker, composed, model-router]
     params_schema: {}
     safety_tag: reversible
     reversible: true
@@ -198,6 +199,7 @@ actions:
     component_id: router
     title: Point the plugin at the new floor field
     description: Changes which policy field the plugin reads the floor from.
+    target_kinds: [service, gateway, worker, composed, model-router]
     params_schema: {field: {type: string}}
     safety_tag: needs_review
     reversible: true
