@@ -1,0 +1,37 @@
+id: software/copperline-agent-platform
+version: 1.0.0
+domain: software
+title: Copperline agent platform
+description: |
+  Copperline is a payments company in Toronto where 220 engineers run coding agents on most of their
+  work. Each agent session sends its calls through the sub task runners to a model router plugin
+  inside Pi, which picks a model tier and reasoning effort from a policy file the tooling team owns,
+  and sends the call to the LLM provider on one shared team key. The usage meter turns the
+  provider's token counts into the cost dashboard the VP of Engineering reads, the policy audit log
+  records every change to the routing policy, and the request log keeps one line per routed call.
+components:
+  - id: tasks
+    use: software/task-runner@1.0.0
+    title: Agent sub task runners
+  - id: router
+    use: software/model-router@1.0.0
+    title: Model router plugin
+  - id: provider
+    use: software/llm-provider@1.0.0
+    title: LLM provider API
+  - id: meter
+    use: software/usage-meter@1.0.0
+    title: Cost and usage meter
+  - id: request-log
+    use: builtin/message_log@1
+    title: Routed request log
+    props: {partitions: 1, rate_per_min: 120, retention_hours: 24}
+  - id: policy-audit
+    use: builtin/audit_log@1
+    title: Routing policy audit log
+connectors:
+  - {id: tasks-to-router, from: tasks.tasks_out, to: router.tasks_in, kind: query}
+  - {id: router-to-provider, from: router.requests_out, to: provider.requests_in, kind: query}
+  - {id: provider-to-router, from: provider.responses_out, to: router.responses_in, kind: query}
+  - {id: router-to-tasks, from: router.results_out, to: tasks.results_in, kind: query}
+  - {id: provider-usage, from: provider.usage_out, to: meter.usage_in, kind: stream}
