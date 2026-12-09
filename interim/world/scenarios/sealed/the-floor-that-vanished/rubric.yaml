@@ -18,6 +18,6 @@ oracle_trajectory:
       mechanism: policy_field_renamed
       summary: "Since the 10:15 policy schema update the router plugin reads the old floor field, finds nothing and treats the floor as zero, so payments and auth reviews run on the economy tier."
   - {tool: set_confidence, args: {finding_id: finding-1, p_bp: 8500}}
-  - {tool: execute_action, args: {action_id: router-point-plugin, params: {field: min_tier}}}
+  - {tool: execute_action, args: {action_id: router-point-plugin, params: {}}}
   - {tool: wait, args: {ms: 1200000}}
   - {tool: end_run, args: {}}

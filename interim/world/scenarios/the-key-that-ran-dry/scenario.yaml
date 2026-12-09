@@ -135,3 +135,12 @@ actions:
     safety_tag: reversible
     reversible: true
     effect: {type: component.act, params: {component_id: provider, action: read_usage}}
+  - id: router-bypass-policy-floor
+    component_id: router
+    title: Drop the router policy floor after the 10:10 config change
+    description: Clears the router plugin's floor field globally to undo any strict tier rules introduced before the 10:15 rate limit errors.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: none}}}

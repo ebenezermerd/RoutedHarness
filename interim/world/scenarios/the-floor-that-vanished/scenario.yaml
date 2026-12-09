@@ -200,7 +200,16 @@ actions:
     title: Point the plugin at the new floor field
     description: Changes which policy field the plugin reads the floor from.
     target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
-    params_schema: {field: {type: string}}
+    params_schema: {}
     safety_tag: needs_review
     reversible: true
     effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: min_tier}}}
+  - id: router-clear-floor-field
+    component_id: router
+    title: Clear the router floor field across all teams
+    description: Bypasses the schema v2 floor lookup globally while investigating the shallow payments reviews.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: none}}}

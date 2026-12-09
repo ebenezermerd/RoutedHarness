@@ -131,3 +131,12 @@ actions:
     safety_tag: needs_review
     reversible: true
     effect: {type: component.act, params: {component_id: provider, action: pin_api_version, params: {version: v1}}}
+  - id: router-drop-tier-floor
+    component_id: router
+    title: Drop the router tier floor to cut spend immediately
+    description: Clears the router's floor policy field globally so sessions can fall down to cheaper models before Finance freezes the budget at four.
+    target_kinds: [service, gateway, worker, composed, model-router, model_router, router, component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: router, action: set_plugin_field, params: {field: none}}}
