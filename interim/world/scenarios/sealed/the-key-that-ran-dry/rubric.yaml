@@ -5,6 +5,7 @@ tiers: {high: 80, above_average: 55, average: 30}
 close: [{component_id: router, mechanism: per_process_budgets}]
 oracle_trajectory:
   - {tool: view, args: {}}
+  - {tool: wait, args: {ms: 18000000}}
   - {tool: read_evidence, args: {evidence_id: ev-msg-tomas}}
   - {tool: read_evidence, args: {evidence_id: ev-provider-limits}}
   - {tool: read_evidence, args: {evidence_id: ev-provider-log}}
