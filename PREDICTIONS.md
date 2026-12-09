@@ -10,11 +10,11 @@ Probability the plugin's trace exposes the cause in the first hour: **0.8**.
 
 A policy schema update renames the floor field, the router plugin keeps reading the old name, and reviews on payments quietly run on the economy tier. This is the failure my own plugin is most exposed to, because the plugin also reads its floor from a policy file. The design keeps the policy in its own file, separate from the decision engines, and every routed call writes a JSONL line with the tier it chose and the floor it read. So a floor of zero next to a path named review shows up as one line, not a hunt. I lose twenty points because the line only helps if someone reads it, and the saving looks good on the dashboard, which is exactly why nobody goes looking.
 
-## The key that ran dry
+## The plan that went thin
 
-Probability the plugin's trace exposes the cause in the first hour: **0.5**.
+Probability the plugin's trace exposes the cause in the first hour: **0.75**.
 
-The provider quietly cuts the per key limit from 120 requests a minute to 15, and agent runs start dying on 429. This one is the provider's doing, not the plugin's. A router config tidy up shipped fifteen minutes earlier and touched no values, and that is the decoy: it makes a rushed reader blame our own change. The plugin helps only a little. Its trace records every 429 next to the route it chose, so it shows that the rejections come from the provider and not from the router's own budget. But nothing in the plugin reads the provider's limit, so it cannot say the limit changed. It also keeps retrying and falling back, which adds load while the limit is low. A person still has to open the provider dashboard. I put it at a coin flip.
+This replaced my first idea, a provider rate limit cut, which the platform could not admit because no component has an action that repairs a limit. The new one is a second plugin side failure. A policy schema update renames the floor field to tier_minimum, the router keeps reading the old name, and planning and review work quietly runs on the economy model. The decoy is a vendor notice that the premium model moved to a refreshed snapshot, which makes a rushed reader blame the vendor for thin plans. My plugin reads its floor from a policy file and logs the tier and the floor it read on every routed call, so a floor of zero next to a plan path is one line in the trace. I hold it a little under the first scenario because the vendor decoy is more convincing than the policy one, and the line only helps if someone reads it.
 
 ## The meter that lost the cache
 
@@ -24,4 +24,4 @@ The provider moves the account to its newer API version, the usage object names 
 
 ## What I am least sure about
 
-Whether these scenarios are admitted at all. The first one failed the platform's oracle check on a step I could not identify, so my predictions about solving them mean little if the scenarios are not valid. The probability that all three are admitted by the deadline: **0.5**.
+Whether these scenarios are admitted at all. Admission failed several times on oracle problems I had to diagnose, and I already had to swap one scenario because the platform has no repair action for it. My predictions about solving them mean little if the scenarios are not valid. The probability that all three are admitted by the deadline: **0.5**.

@@ -52,7 +52,7 @@ personas:
       responsibilities: [alerts, vendor tickets]
       saw:
         - {at: "10:20", what: "Premium model calls on the vendor console dropped sharply.", about: [vendor]}
-        - {at: "14:00", what: "Engineers began reporting thin plans from the planning agent.", about: [plans]}
+        - {at: "14:00", what: "Engineers say the planning agent returns short, generic plans since late morning, and the premium model line on the vendor console has gone quiet.", about: [plans]}
       knows:
         - The planning and review paths are meant to run on the premium model.
       normal:
