@@ -12,9 +12,9 @@ A policy schema update renames the floor field, the router plugin keeps reading 
 
 ## The key that ran dry
 
-Probability: **0.55**.
+Probability the plugin's trace exposes the cause in the first hour: **0.5**.
 
-Each agent process counts the plan budget on its own, so four processes send four times what the shared key allows and the provider answers 429. The plugin prices every switch beforehand, but it does not rate limit; it only sees the 429 after the fact. The kill switch and the trace both help once someone looks, but nothing in the plugin names the shared key as the limit. The vendor notice about a plan review is a decoy built to make a reader blame the provider, and I expect a rushed reader to fall for it about as often as not.
+The provider quietly cuts the per key limit from 120 requests a minute to 15, and agent runs start dying on 429. This one is the provider's doing, not the plugin's. A router config tidy up shipped fifteen minutes earlier and touched no values, and that is the decoy: it makes a rushed reader blame our own change. The plugin helps only a little. Its trace records every 429 next to the route it chose, so it shows that the rejections come from the provider and not from the router's own budget. But nothing in the plugin reads the provider's limit, so it cannot say the limit changed. It also keeps retrying and falling back, which adds load while the limit is low. A person still has to open the provider dashboard. I put it at a coin flip.
 
 ## The meter that lost the cache
 
