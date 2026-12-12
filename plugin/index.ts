@@ -9,7 +9,7 @@ import { Trace } from "./lib/trace.ts";
 import { estimate, pricesOf } from "./lib/cost.ts";
 import { runChild, delegateSchema } from "./lib/subtask.ts";
 import type { Features } from "./lib/types.ts";
-import { waitMs, isDailyQuota, isQuotaExceeded, isStreamCutoff, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
+import { waitMs, isDailyQuota, isQuotaExceeded, isStreamCutoff, nonFreeOpenRouterModel, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const median = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0);
@@ -90,6 +90,7 @@ export default function (pi: any) {
   pi.on("before_provider_request", async (e: any, ctx: any) => {
     if (!enabled || guardStopped) return;
     const prov = (ctx.model?.provider ?? "") as string;
+    if (nonFreeOpenRouterModel(prov, String(ctx.model?.id ?? ""))) { stopRun(ctx, `refused: ${ctx.model?.id} is not a :free model and the account holds paid credit`); return; }
     const hit = capHit(calls, tot.cost, G);
     if (hit) { stopRun(ctx, hit); return; }
     if (exhausted.has(prov) && (observe || !L.some((r: any, i: number) => !exhausted.has(provOf(i))))) { stopRun(ctx, `daily quota exhausted for ${prov}`); return; }

@@ -92,3 +92,10 @@ test("guard: a cut off stream is recognised, a quota error is not", () => {
   assert.ok(isStreamCutoff("Incomplete JSON segment at the end"));
   assert.ok(!isStreamCutoff("429 quota exceeded"));
 });
+
+import { nonFreeOpenRouterModel } from "../plugin/lib/guard.ts";
+test("guard: only :free models may run on the funded OpenRouter account", () => {
+  assert.ok(nonFreeOpenRouterModel("orfree", "nvidia/nemotron-3-ultra-550b-a55b"));
+  assert.ok(!nonFreeOpenRouterModel("orfree", "nvidia/nemotron-3-ultra-550b-a55b:free"));
+  assert.ok(!nonFreeOpenRouterModel("gdirect", "gemini-4-hydrogen"));
+});

@@ -52,3 +52,8 @@ export function isQuotaExceeded(errorMessage: string): boolean {
 export function isStreamCutoff(errorMessage: string): boolean {
   return /incomplete json|unexpected end of json|stream (ended|closed) (early|unexpectedly)|premature close/i.test(errorMessage ?? "");
 }
+
+// The OpenRouter account holds paid credit, so only models whose id ends in ":free" may ever be called on it.
+export function nonFreeOpenRouterModel(provider: string, modelId: string): boolean {
+  return provider === "orfree" && !/:free$/.test(modelId ?? "");
+}

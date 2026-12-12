@@ -108,10 +108,10 @@
     "max_reference_usd_per_task": 3.0,
     "providers": {
       "orfree": {
-        "rpm": 15,
+        "rpm": 18,
         "min_interval_ms": 4000,
-        "rpd": 50,
-        "_note": "Observed 12 Dec 2026: 48 successful calls in the B run, then 429 free-models-per-day. OpenRouter documents 50 a day and counts failed attempts."
+        "rpd": 1000,
+        "_note": "New key on an account with 10 dollars of credit: OpenRouter documents 1000 free-model requests a day. Models must end in :free. The key also carries a 1 dollar spend cap."
       },
       "gdirect": {
         "rpm": 12,
