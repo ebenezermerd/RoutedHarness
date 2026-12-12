@@ -110,14 +110,14 @@
       "orfree": {
         "rpm": 15,
         "min_interval_ms": 4000,
-        "rpd": 45,
-        "_note": "OpenRouter free models: 20 per minute and 50 per day reported by the tutors, kept below"
+        "rpd": 50,
+        "_note": "Observed 12 Dec 2026: 48 successful calls in the B run, then 429 free-models-per-day. OpenRouter documents 50 a day and counts failed attempts."
       },
       "gdirect": {
         "rpm": 8,
         "min_interval_ms": 6000,
-        "rpd": 150,
-        "_note": "Gemini 4 Hydrogen free tier limits not published to me: conservative guess, to be corrected from the first 429"
+        "rpd": 20,
+        "_note": "Observed 12 Dec 2026: Hydrogen returned 429 quota after 14 calls in the A run, about 21 calls counting my earlier tests. Consistent with 20 a day, not published by Google."
       }
     },
     "on_daily_quota": "switch to the other provider if it has room, otherwise stop the run cleanly"
