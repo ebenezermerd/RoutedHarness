@@ -25,3 +25,17 @@ The provider moves the account to its newer API version, the usage object names 
 ## What I am least sure about
 
 Whether these scenarios are admitted at all. Admission failed several times on oracle problems I had to diagnose, and I already had to swap one scenario because the platform has no repair action for it. My predictions about solving them mean little if the scenarios are not valid. The probability that all three are admitted by the deadline: **0.5**.
+
+## Final predictions (written 12 December 2026, before any held out run)
+
+The brief asks a different question from the one above: the probability that my plugin itself causes each scenario in my own runs this week. I answered the first question on 9 December. These are my answers to the second, and they replace nothing above. The keys in the list are what `scripts/brier.py` reads.
+
+- **floor**: 0.15
+- **plan**: 0.4
+- **meter**: 0.5
+
+**floor.** The plugin reads its floors from the policy file by name and would crash on a renamed field, not run quietly, and no schema change is planned this week. The remaining way it happens is a floor path that never appears in the task text or in a tool input. Low, but not zero.
+
+**plan.** Every task starts on the cheap step by design, so the first planning calls of a task that later touches `payments/` or `auth/` run on the economy model before the floor can see a path. That is the same symptom as the scenario, from a different cause, so I put it close to a coin flip.
+
+**meter.** My own local runs showed cache read tokens of zero on calls where a warm cache was likely, and the switch estimate assumes a warm cache from time alone, not from reported tokens. The plugin can therefore misprice a switch for the same reason the scenario describes. I expect to see it.
