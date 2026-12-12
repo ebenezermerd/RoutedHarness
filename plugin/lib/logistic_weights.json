@@ -1,0 +1,21 @@
+{
+  "_note": "Hand set weights, not trained on data. Positive weight pushes toward a harder tier.",
+  "bias": -0.6,
+  "w": {
+    "active_signals": 1.1,
+    "failing_tests": 0.6,
+    "failed_commands": 0.4,
+    "repeated_edits": 0.4,
+    "no_progress": 0.3,
+    "clean_turns": -0.3,
+    "log_prefix": 0.05,
+    "long_prompt": 0.5,
+    "calls_norm": 0.0
+  },
+  "cuts": [
+    0.2,
+    0.42,
+    0.62,
+    0.8
+  ]
+}

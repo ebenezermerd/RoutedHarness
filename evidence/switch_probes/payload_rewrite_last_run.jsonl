@@ -1,0 +1,8 @@
+{"mode":"payload","ev":"request","n":1,"ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"mode":"payload","ev":"reply","model":"gemini-3.1-flash-lite-preview","cost":0.0006274999999999999}
+{"mode":"payload","ev":"request","n":2,"ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"mode":"payload","ev":"reply","model":"gemini-3.1-flash-lite-preview","cost":0.0006345}
+{"mode":"payload","ev":"request","n":3,"ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"mode":"payload","ev":"reply","model":"gemini-3.1-flash-lite-preview","cost":0.0006414999999999999}
+{"mode":"payload","ev":"request","n":4,"ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"mode":"payload","ev":"reply","model":"gemini-3.1-flash-lite-preview","cost":0.0006274999999999999}

@@ -1,0 +1,7 @@
+{"ev":"install_clone","ok":true,"id":"gemini-3.1-flash-lite-preview"}
+{"ev":"request","ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"ev":"reply","model":"gemini-3.1-flash-lite-preview","in":0.000605,"total":0.0006274999999999999}
+{"ev":"mutate","to":"gemini-3-flash-preview"}
+{"ev":"request","ctxModel":"gemini-3-flash-preview","payloadModel":"gemini-3-flash-preview"}
+{"ev":"reply","model":"gemini-3-flash-preview","in":0,"total":0}
+{"ev":"mutate","to":"gemini-3.1-flash-lite-preview"}

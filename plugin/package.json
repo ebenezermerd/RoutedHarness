@@ -1,0 +1,8 @@
+{
+  "name": "pi-routed-harness",
+  "version": "1.0.0",
+  "description": "Policy governed model and effort router for Pi, with cache aware switch pricing, signals, sub-task routing and JSONL traces.",
+  "keywords": ["pi-package"],
+  "license": "MIT",
+  "pi": { "extensions": ["./index.ts"] }
+}

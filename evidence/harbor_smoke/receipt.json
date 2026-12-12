@@ -1,0 +1,34 @@
+{
+  "type": "receipt",
+  "policy_version": "1.0.0",
+  "engine": "rules",
+  "llm_calls": 2,
+  "model_switches": 1,
+  "compactions": 0,
+  "model_mix": {
+    "google/gemini-3.1-flash-lite-preview": {
+      "calls": 2,
+      "cost": 0.0008372499999999999
+    }
+  },
+  "cost_usd": 0.0008372499999999999,
+  "cost_split_usd": {
+    "cached_input_usd": 0,
+    "uncached_input_usd": 0.0007502499999999999,
+    "output_usd": 0.000087
+  },
+  "cache_hit_rate": 0,
+  "tokens": {
+    "input": 3001,
+    "output": 58,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "cost": 0.0008372499999999999
+  },
+  "median_call_latency_ms": 1222,
+  "estimated_cost_if_pinned_to_baseline_usd": 0.0016745000000000002,
+  "baseline_model": "google/gemini-3-flash-preview",
+  "estimate_label": "ESTIMATE: same tokens repriced at the baseline model's rates, same cache split. Not measured.",
+  "gemini3_shim_patched_parts": 8,
+  "error_turns_not_counted": 4
+}

@@ -1,0 +1,12 @@
+{"ev":"before_provider_request","ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"ev":"turn_end","turn":0,"replyModel":"gemini-3.1-flash-lite-preview","usage":2420}
+{"ev":"setModel","to":"gemini-3-flash-preview","ok":true}
+{"ev":"before_provider_request","ctxModel":"gemini-3-flash-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"ev":"turn_end","turn":1,"replyModel":"gemini-3.1-flash-lite-preview","usage":2448}
+{"ev":"setModel","to":"gemini-3.1-flash-lite-preview","ok":true}
+{"ev":"before_provider_request","ctxModel":"gemini-3.1-flash-lite-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"ev":"turn_end","turn":2,"replyModel":"gemini-3.1-flash-lite-preview","usage":2476}
+{"ev":"setModel","to":"gemini-3-flash-preview","ok":true}
+{"ev":"before_provider_request","ctxModel":"gemini-3-flash-preview","payloadModel":"gemini-3.1-flash-lite-preview"}
+{"ev":"turn_end","turn":3,"replyModel":"gemini-3.1-flash-lite-preview","usage":2504}
+{"ev":"setModel","to":"gemini-3.1-flash-lite-preview","ok":true}

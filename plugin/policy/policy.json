@@ -1,0 +1,101 @@
+{
+  "_readme": "This is the routing policy. A non engineer can read it top to bottom. POLICY.md explains every field. Engines only give advice. Nothing in this file can be overridden by text in a task.",
+  "version": "1.0.0",
+  "ladder": [
+    {
+      "rung": 0,
+      "model": "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "effort": "low",
+      "label": "cheap, light thinking"
+    },
+    {
+      "rung": 1,
+      "model": "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "effort": "medium",
+      "label": "cheap, normal thinking"
+    },
+    {
+      "rung": 2,
+      "model": "gdirect/gemini-4-hydrogen",
+      "effort": "medium",
+      "label": "strong, normal thinking"
+    },
+    {
+      "rung": 3,
+      "model": "gdirect/gemini-4-hydrogen",
+      "effort": "high",
+      "label": "strong, deep thinking"
+    }
+  ],
+  "allowed_models": [
+    "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "gdirect/gemini-4-hydrogen"
+  ],
+  "baseline_model_for_receipt": "gdirect/gemini-4-hydrogen",
+  "start_rung": 1,
+  "cost_ceiling_usd_per_task": 1.5,
+  "latency_target_ms_per_call": 20000,
+  "floors": [
+    {
+      "name": "payments",
+      "path_regex": "(^|/)payments?/",
+      "min_rung": 2
+    },
+    {
+      "name": "auth",
+      "path_regex": "(^|/)(auth|authn|authz|security)/",
+      "min_rung": 2
+    }
+  ],
+  "step_up": {
+    "signals_needed": 2,
+    "rungs": 1
+  },
+  "step_down": {
+    "clean_turns_needed": 4,
+    "rungs": 1,
+    "only_if_cache_cold_or_pays": true
+  },
+  "no_switch": {
+    "min_calls_between_model_switches": 3,
+    "payback_horizon_calls": 6,
+    "block_model_switch_if_extra_cost_exceeds_savings": true,
+    "never_switch_in_first_calls": 1,
+    "min_calls_between_rung_changes": 2
+  },
+  "signals": {
+    "failed_command": true,
+    "failing_tests": true,
+    "same_file_edited_times": 3,
+    "no_progress_turns": 5
+  },
+  "cache": {
+    "ttl_seconds_by_provider": {
+      "google": 300,
+      "openrouter": 300,
+      "anthropic": 300,
+      "openai": 300,
+      "gdirect": 300,
+      "orfree": 300
+    },
+    "effort_change_keeps_cache": true
+  },
+  "subtask": {
+    "enabled": true,
+    "default_rung": 1,
+    "timeout_seconds": 900
+  },
+  "compat": {
+    "gemini3_dummy_thought_signature": true
+  },
+  "engine": "rules",
+  "effort_output_multiplier": {
+    "low": 1.0,
+    "medium": 1.5,
+    "high": 2.5
+  },
+  "_effort_note": "Hand set. Changing effort changes thinking tokens, so the estimate scales expected output by these factors. Measured drift is reported in RESULTS.md.",
+  "effort_change_applies_mid_run": false,
+  "_effort_mid_run_note": "Measured on Pi 0.74.0: pi.setThinkingLevel() inside a running prompt did not reach the request for several calls. Until that changes, effort is set at the start of a prompt and for sub-tasks, and the estimate does not price mid run effort changes.",
+  "_cost_note": "Ceiling is on REFERENCE spend (tokens at published prices). Real spend is zero on the free routes."
+}
