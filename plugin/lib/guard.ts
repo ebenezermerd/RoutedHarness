@@ -45,6 +45,9 @@ export function keyRing(env: Record<string, string | undefined>, base: string): 
 // Any 429 that says the project's quota is used up. Google does not say whether it is per day or per minute in the short text,
 // so the guard treats it as a reason to try the next key (another project) rather than to keep retrying the same one.
 export function isQuotaExceeded(errorMessage: string): boolean {
+  const m0 = (errorMessage ?? "").replace(/\\n/g, " ");
+  const short = m0.match(/(?:retry in|retryDelay\W+)\s*(?:(\d+)h)?(?:(\d+)m)?([\d.]+)s/i); // "Please retry in 7.7s" is a per minute limit
+  if (short && !short[1] && !short[2] && Number(short[3]) < 120) return false;
   return /429/.test(errorMessage ?? "") && /exceeded your current quota|RESOURCE_EXHAUSTED|free-models-per-day/i.test(errorMessage ?? "");
 }
 

@@ -99,3 +99,8 @@ test("guard: only :free models may run on the funded OpenRouter account", () => 
   assert.ok(!nonFreeOpenRouterModel("orfree", "nvidia/nemotron-3-ultra-550b-a55b:free"));
   assert.ok(!nonFreeOpenRouterModel("gdirect", "gemini-4-hydrogen"));
 });
+
+test("guard: a short retry delay is a per minute limit and must not rotate keys", () => {
+  assert.ok(!isQuotaExceeded('429 You exceeded your current quota. limit: 5 Please retry in 7.7s.'));
+  assert.ok(isQuotaExceeded('429 You exceeded your current quota. limit: 20 Please retry in 1h20m4.6s.'));
+});

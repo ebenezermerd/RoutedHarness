@@ -114,10 +114,10 @@
         "_note": "New key on an account with 10 dollars of credit: OpenRouter documents 1000 free-model requests a day. Models must end in :free. The key also carries a 1 dollar spend cap."
       },
       "gdirect": {
-        "rpm": 12,
+        "rpm": 4,
         "min_interval_ms": 0,
         "rpd": 20,
-        "_note": "Observed 12 Dec 2026: Hydrogen returned 429 quota after 14 calls in the A run, about 21 calls counting my earlier tests. Consistent with 20 a day, not published by Google."
+        "_note": "Observed 12 Dec 2026 in 429 texts: 5 requests a minute and 20 a day per key, model gemini-4-hydrogen. rpm is set to 4 to stay under 5."
       }
     },
     "on_daily_quota": "switch to the other provider if it has room, otherwise stop the run cleanly"
