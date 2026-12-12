@@ -33,3 +33,11 @@ export function paidRouteProblem(ladder: { model: string }[], freeProviders: Rec
   for (const r of ladder) { const p = r.model.split("/")[0]; if (!freeProviders[p]) return `provider ${p} is not on the free list`; }
   return null;
 }
+
+// Key rotation for a provider whose free quota is per project. Keys come from the environment
+// (BASE, BASE_2, BASE_3 ...). Only the index is ever logged, never the key itself.
+export function keyRing(env: Record<string, string | undefined>, base: string): string[] {
+  const keys: string[] = []; if (env[base]) keys.push(env[base] as string);
+  for (let i = 2; i <= 30; i++) { const k = env[`${base}_${i}`]; if (k) keys.push(k); }
+  return [...new Set(keys)];
+}

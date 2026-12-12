@@ -9,7 +9,7 @@ import { Trace } from "./lib/trace.ts";
 import { estimate, pricesOf } from "./lib/cost.ts";
 import { runChild, delegateSchema } from "./lib/subtask.ts";
 import type { Features } from "./lib/types.ts";
-import { waitMs, isDailyQuota, capHit, paidRouteProblem } from "./lib/guard.ts";
+import { waitMs, isDailyQuota, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const median = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0);
@@ -32,6 +32,11 @@ export default function (pi: any) {
   const G = policy.guard; const hist: Record<string, number[]> = {}; const exhausted = new Set<string>(); let guardStopped = false; let throttledMs = 0;
   const provOf = (rung: number) => L[rung].model.split("/")[0];
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const KEYENV: Record<string, string> = { gdirect: "GEMINI_API_KEY", orfree: "OPENROUTER_API_KEY" };
+  const rings: Record<string, string[]> = { gdirect: keyRing(process.env, "GEMINI_API_KEY"), orfree: keyRing(process.env, "OPENROUTER_API_KEY") };
+  const ringPos: Record<string, number> = { gdirect: 0, orfree: 0 };
+  // Move to the next key of the same provider (a different project has its own free quota).
+  const rotateKey = (prov: string) => { const r = rings[prov]; if (!r || ringPos[prov] + 1 >= r.length) return false; ringPos[prov]++; process.env[KEYENV[prov]] = r[ringPos[prov]]; return true; };
   let pending: any = null; const latencies: number[] = []; const records: any[] = [];
   const byModel = new Map<string, { calls: number; cost: number }>(); const tot = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 }; const split = { cached_input_usd: 0, uncached_input_usd: 0, output_usd: 0 };
 
@@ -113,7 +118,9 @@ export default function (pi: any) {
     const m = e.message; const u = m?.usage ?? {}; const cost = u.cost?.total ?? 0;
     if (m?.stopReason === "error" || m?.stopReason === "aborted") {
       const msg = String(m.errorMessage ?? ""); const prov = String(sw.live?.provider ?? ctx.model?.provider ?? "");
-      if (isDailyQuota(msg)) {
+      if (isDailyQuota(msg) && rotateKey(prov)) {
+        trace.write({ type: "guard_switch", rule: "R_GUARD_KEY_ROTATED", provider: prov, key_index: ringPos[prov], keys_total: rings[prov].length, note: "daily quota hit, moved to the next key (another project)" });
+      } else if (isDailyQuota(msg)) {
         exhausted.add(prov);
         const alt = L.findIndex((r: any, i: number) => !exhausted.has(provOf(i)));
         if (!observe && alt >= 0 && sw.live) {

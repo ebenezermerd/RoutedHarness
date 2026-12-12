@@ -9,7 +9,10 @@ export PATH="$PATH:$HOME/.local/bin"
 cd "$(dirname "$0")/.."
 A_MODEL="gdirect/gemini-4-hydrogen"                          # strongest in the pool, Google direct
 B_MODEL="orfree/nvidia/nemotron-3-ultra-550b-a55b:free"      # cheapest in the pool, OpenRouter free
-ENVS=(--ae "GEMINI_API_KEY=${GEMINI_API_KEY:?}" --ae "OPENROUTER_API_KEY=${OPENROUTER_API_KEY:?}" --ae "ROUTER_OUT_DIR=/logs/agent/router")
+ENVS=(--ae "OPENROUTER_API_KEY=${OPENROUTER_API_KEY:?}" --ae "ROUTER_OUT_DIR=/logs/agent/router")
+# Pass every Gemini key (GEMINI_API_KEY, GEMINI_API_KEY_2 ... each from a different Google project). The plugin rotates on a daily quota 429.
+for v in GEMINI_API_KEY $(seq -f "GEMINI_API_KEY_%g" 2 30); do [ -n "${!v:-}" ] && ENVS+=(--ae "$v=${!v}"); done
+: "${GEMINI_API_KEY:?}"
 NEED="${EXPECTED_CALLS_PER_TASK:-40}"
 for id in "$@"; do
   case "$CFG" in A) PV=gdirect ;; B) PV=orfree ;; BEST) PV=gdirect,orfree ;; esac

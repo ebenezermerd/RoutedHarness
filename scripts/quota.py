@@ -20,6 +20,9 @@ for tp in (R / "runs").rglob("trace.jsonl"):
         m = x.get("model_ran") or x.get("model") or ""
         p = m.split("/")[0]
         if p in used: used[p] += 1 if x.get("level") != "subtask" else x.get("actual", {}).get("calls", 1)
+import os
+keys = sum(1 for v in ['GEMINI_API_KEY'] + [f'GEMINI_API_KEY_{i}' for i in range(2, 31)] if os.environ.get(v))
+if keys > 1: pol['gdirect']['rpd'] *= keys; print(f'gdirect: {keys} keys in the environment, daily room multiplied')
 bad = []
 for p, lim in pol.items():
     left = lim["rpd"] - used[p]; print(f"{p}: used {used[p]} of {lim['rpd']} in the last 24h, {left} left")

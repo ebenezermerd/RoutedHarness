@@ -74,3 +74,9 @@ test("guard: a paid provider on the ladder is refused", () => {
   assert.ok(paidRouteProblem([{ model: "openai/gpt-x" }], { gdirect: true, orfree: true }));
   assert.equal(paidRouteProblem([{ model: "gdirect/gemini-4-hydrogen" }], { gdirect: true, orfree: true }), null);
 });
+
+import { keyRing } from "../plugin/lib/guard.ts";
+test("guard: key ring collects numbered keys once", () => {
+  assert.deepEqual(keyRing({ GEMINI_API_KEY: "a", GEMINI_API_KEY_2: "b", GEMINI_API_KEY_3: "a", OTHER: "z" }, "GEMINI_API_KEY"), ["a", "b"]);
+  assert.deepEqual(keyRing({}, "GEMINI_API_KEY"), []);
+});
