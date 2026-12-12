@@ -9,7 +9,7 @@ import { Trace } from "./lib/trace.ts";
 import { estimate, pricesOf } from "./lib/cost.ts";
 import { runChild, delegateSchema } from "./lib/subtask.ts";
 import type { Features } from "./lib/types.ts";
-import { waitMs, isDailyQuota, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
+import { waitMs, isDailyQuota, isQuotaExceeded, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const median = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0);
@@ -118,9 +118,9 @@ export default function (pi: any) {
     const m = e.message; const u = m?.usage ?? {}; const cost = u.cost?.total ?? 0;
     if (m?.stopReason === "error" || m?.stopReason === "aborted") {
       const msg = String(m.errorMessage ?? ""); const prov = String(sw.live?.provider ?? ctx.model?.provider ?? "");
-      if (isDailyQuota(msg) && rotateKey(prov)) {
+      if ((isDailyQuota(msg) || isQuotaExceeded(msg)) && rotateKey(prov)) {
         trace.write({ type: "guard_switch", rule: "R_GUARD_KEY_ROTATED", provider: prov, key_index: ringPos[prov], keys_total: rings[prov].length, note: "daily quota hit, moved to the next key (another project)" });
-      } else if (isDailyQuota(msg)) {
+      } else if (isDailyQuota(msg) || isQuotaExceeded(msg)) {
         exhausted.add(prov);
         const alt = L.findIndex((r: any, i: number) => !exhausted.has(provOf(i)));
         if (!observe && alt >= 0 && sw.live) {
@@ -128,7 +128,7 @@ export default function (pi: any) {
           trace.write({ type: "guard_switch", rule: "R_GUARD_PROVIDER_EXHAUSTED", exhausted: prov, to: sw.id, note: "daily quota hit, moved to the other provider" });
         } else stopRun(ctx, `daily quota exhausted for ${prov} and no other provider has room`);
       }
-      errors++; trace.write({ type: "call_error", call_attempt: calls + 1, model: sw.id, stop_reason: m.stopReason, error: String(m.errorMessage ?? "").slice(0, 300), note: "not counted as a routed call" });
+      errors++; trace.write({ type: "call_error", call_attempt: calls + 1, model: sw.id, stop_reason: m.stopReason, error: String(m.errorMessage ?? "").slice(0, 2000), note: "not counted as a routed call" });
       return;
     }
     const lat = t0 ? Date.now() - t0 : 0; latencies.push(lat);

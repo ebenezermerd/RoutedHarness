@@ -80,3 +80,9 @@ test("guard: key ring collects numbered keys once", () => {
   assert.deepEqual(keyRing({ GEMINI_API_KEY: "a", GEMINI_API_KEY_2: "b", GEMINI_API_KEY_3: "a", OTHER: "z" }, "GEMINI_API_KEY"), ["a", "b"]);
   assert.deepEqual(keyRing({}, "GEMINI_API_KEY"), []);
 });
+
+import { isQuotaExceeded } from "../plugin/lib/guard.ts";
+test("guard: a generic quota 429 triggers rotation, other errors do not", () => {
+  assert.ok(isQuotaExceeded('{"error":{"code":429,"message":"You exceeded your current quota, please check your plan"}}'));
+  assert.ok(!isQuotaExceeded("500 internal error"));
+});
