@@ -1,0 +1,37 @@
+{
+  "type": "receipt",
+  "policy_version": "1.0.0",
+  "engine": "rules",
+  "llm_calls": 32,
+  "model_switches": 0,
+  "compactions": 0,
+  "model_mix": {
+    "gdirect/gemini-4-hydrogen": {
+      "calls": 32,
+      "cost": 1.0562364
+    }
+  },
+  "cost_usd": 1.0562364,
+  "cost_split_usd": {
+    "cached_input_usd": 0.06676739999999998,
+    "uncached_input_usd": 0.7768514999999999,
+    "output_usd": 0.21261750000000001
+  },
+  "cache_hit_rate": 0.6322073270067529,
+  "tokens": {
+    "input": 517901,
+    "output": 28349,
+    "cacheRead": 890232,
+    "cacheWrite": 0,
+    "cost": 1.0562364
+  },
+  "median_call_latency_ms": 7941,
+  "estimated_cost_if_pinned_to_baseline_usd": 1.0562364,
+  "baseline_model": "gdirect/gemini-4-hydrogen",
+  "estimate_label": "ESTIMATE: same tokens repriced at the baseline model's rates, same cache split. Not measured.",
+  "gemini3_shim_patched_parts": 0,
+  "error_turns_not_counted": 2,
+  "guard_stopped": false,
+  "guard_throttled_ms": 199132,
+  "exhausted_providers": []
+}

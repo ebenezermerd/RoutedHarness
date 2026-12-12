@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "8d4559ca-6ad8-48f8-9a4c-c84a93836e65",
+    "started_at": "2026-12-12T08:22:44.188477",
+    "updated_at": "2026-12-12T08:29:53.590610",
+    "finished_at": "2026-12-12T08:29:53.590610",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi-routed-harness__gdirect/gemini-4-hydrogen__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "copier-org__copier-2646__f8bg5fz"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 149835,
+        "n_cache_tokens": 113810,
+        "n_output_tokens": 2748,
+        "cost_usd": 0.08318325
+    }
+}

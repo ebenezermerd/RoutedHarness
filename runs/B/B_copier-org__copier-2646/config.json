@@ -101,9 +101,12 @@
                 "version": "0.74.0"
             },
             "env": {
-                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
                 "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
                 "ROUTER_OUT_DIR": "/logs/agent/router",
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "GEMINI_API_KEY_2": "${GEMINI_API_KEY_2}",
+                "GEMINI_API_KEY_3": "${GEMINI_API_KEY_3}",
+                "GEMINI_API_KEY_4": "${GEMINI_API_KEY_4}",
                 "ROUTER_MODE": "observe"
             },
             "mcp_servers": []

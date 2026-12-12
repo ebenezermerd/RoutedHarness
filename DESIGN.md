@@ -12,7 +12,7 @@ An engine is `advise(features) -> { rung, confidence, why }` (`lib/types.ts`). F
 
 ## Switch cost model
 
-`lib/cost.ts` prices the next call both ways from the live model object. Warm cache: staying reads the prefix at the cache read price. A different model cannot read that cache, so it pays to write the prefix (the cache write price, or the input price when the provider bills no write premium, which is what Pi's registry shows for Google). Cold cache: both pay to write. Then it adds expected new tokens and output. It also computes the steady state saving per call and multiplies by a payback horizon of six calls. A switch "pays" when that saving covers the extra cost now. Expected new and output tokens are running means. After each call the actual cost is logged next to the estimate. In my one multi switch local run the model change was estimated at 0.00168 USD and cost 0.00145 USD.
+`lib/cost.ts` prices the next call both ways from the live model object. Warm cache: staying reads the prefix at the cache read price. A different model cannot read that cache, so it pays to write the prefix (the cache write price, or the input price when the provider bills no write premium, which is what Pi's registry shows for Google). Cold cache: both pay to write. Then it adds expected new tokens and output. It also computes the steady state saving per call and multiplies by a payback horizon of six calls. A switch "pays" when that saving covers the extra cost now. Expected new and output tokens are running means. After each call the actual cost is logged next to the estimate. In my one multi switch local run, on an earlier Gemini Flash pool, the model change was estimated at 0.00168 USD and cost 0.00145 USD.
 
 ## What a switch loses
 
@@ -32,4 +32,4 @@ Signals come from tool results and tool calls: failed bash commands, test failur
 
 ## Pinned platform
 
-Pi 0.74.0. Harbor 0.28.0 with `harness.routed_pi:RoutedPi`. `evidence/harbor_smoke/trace.jsonl` shows the plugin loaded in a Harbor run: two routed decisions, then quota errors. It is a smoke test, not a held out run.
+Pi 0.74.0. Harbor 0.28.0 with `harness.routed_pi:RoutedPi`. `evidence/harbor_smoke/trace.jsonl` shows the plugin loaded in a Harbor run: two routed decisions, then quota errors. The held out runs are in `runs/`, with the one Best trace in `traces/` (see `RESULTS.md`). They are partial: free quotas let Best and A each run on one task.

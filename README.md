@@ -4,7 +4,7 @@ My Week 1 work for TRP2 at 10 Academy: a model and effort router for the Pi codi
 
 ## Status on 12 December 2026 (read this first)
 
-The plugin, policy, engines, traces, Harbor adapter and scoring scripts are built and tested. **The held out evaluation has not been run.** `HELDOUT.md` (the shared task list) was not available to me, and the model keys I have cannot carry SWE-rebench runs: the Gemini free tier allows 20 requests a day per model and the OpenRouter key has a zero dollar limit. So there is no `RESULTS.md` and no `runs/` result in this repo, and I have not invented any. `KNOWN_GAPS.md` lists every gap. What does exist is evidence from small local runs and one Harbor smoke run, kept in `evidence/` and labelled as such.
+The plugin, policy, engines, traces, Harbor adapter and scoring scripts are built and tested, and the held out runs were done on the five ids in `HELDOUT.md` as far as free quotas allowed. **The evaluation is partial.** Config B (cheapest model pinned) ran on all five tasks and passed 2. Config A (strongest model pinned) ran on 1 task and Best (the plugin) ran on 1 task, both failed, because the free Google quota for Gemini 4 Hydrogen ran out (20 requests a day per key). The other eight A and Best runs were not run. `RESULTS.md` shows every task as pass, fail or not run, and `KNOWN_GAPS.md` lists every gap. No figure in this repo is estimated: each comes from a run file or a trace. Actual spend was 0 USD, and the reference spend is priced at published prices checked on 12 December 2026.
 
 ## Versions
 
@@ -23,10 +23,10 @@ pi install ./plugin
 Run one configuration through Harbor on a list of task ids (A, B or BEST):
 
 ```bash
-scripts/run_config.sh BEST <dataset@version> <task-id> [<task-id> ...]
+scripts/run_config.sh BEST <task-id> [<task-id> ...]
 ```
 
-Build `RESULTS.md` from the run files (it refuses to write if any held out id or configuration is missing):
+Build `RESULTS.md` from the run files (a task a configuration did not run is listed as not run, never filled in):
 
 ```bash
 python3 scripts/aggregate.py
@@ -55,4 +55,4 @@ node --test tests/policy.test.ts
 
 ## Credit and what is mine
 
-I read `pi-jev-router` 0.5.0 as a reference for how a Pi router hooks in but did not fork or copy its code. The Pi extension API examples (`examples/extensions/subagent`) informed the sub-task level, and the code here is my own. Everything in `plugin/`, `harness/`, `scripts/` and `tests/` was written for this week with an AI coding agent, and I ran and checked it. The ideas about cache priced switching come from the brief and the Anthropic and OpenAI caching documentation.
+I read `pi-jev-router` 0.5.0 as a reference for how a Pi router hooks in but did not fork or copy its code. The Pi extension API examples (`examples/extensions/subagent`) informed the sub-task level, and the code here is my own. Everything in `plugin/`, `harness/`, `scripts/` and `tests/` was written for this week with an AI coding agent, and I ran and checked it. The model pool is Gemini 4 Hydrogen (Google direct) as the strong model and Nemotron 3 Ultra (OpenRouter, free variant) as the cheap one, taken from the tutors' free key menu. The ideas about cache priced switching come from the brief and the Anthropic and OpenAI caching documentation.

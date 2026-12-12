@@ -1,21 +1,44 @@
 {
     "schema_version": 1,
-    "id": "8639144d-8a8f-4128-9c00-46fc7f6d7677",
-    "started_at": "2026-12-12T07:44:33.027263",
-    "updated_at": "2026-12-12T04:44:33.163272Z",
-    "finished_at": null,
+    "id": "e59889a6-53fb-45a1-95a1-847f77778a15",
+    "started_at": "2026-12-12T10:03:39.021462",
+    "updated_at": "2026-12-12T11:00:04.417825",
+    "finished_at": "2026-12-12T11:00:04.417825",
     "n_total_trials": 1,
     "stats": {
-        "n_completed_trials": 0,
-        "n_errored_trials": 0,
-        "n_running_trials": 1,
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
         "n_pending_trials": 0,
         "n_cancelled_trials": 0,
         "n_retries": 0,
-        "evals": {},
-        "n_input_tokens": null,
-        "n_cache_tokens": null,
-        "n_output_tokens": null,
-        "cost_usd": null
+        "evals": {
+            "pi-routed-harness__orfree/nvidia/nemotron-3-ultra-550b-a55b:free__adhoc": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "copier-org__copier-2646__NhCN6AA"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "copier-org__copier-2646__NhCN6AA"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 5309928,
+        "n_cache_tokens": 5045984,
+        "n_output_tokens": 23291,
+        "cost_usd": 0.40989143999999994
     }
 }

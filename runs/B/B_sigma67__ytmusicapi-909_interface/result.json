@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "d37850f7-67c0-4d8f-bc4e-71a5025683e1",
+    "started_at": "2026-12-12T11:59:08.014513",
+    "updated_at": "2026-12-12T12:16:12.819395",
+    "finished_at": "2026-12-12T12:16:12.819395",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi-routed-harness__orfree/nvidia/nemotron-3-ultra-550b-a55b:free__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "sigma67__ytmusicapi-909_interfac__k58LqgZ"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 8938849,
+        "n_cache_tokens": 8597024,
+        "n_output_tokens": 34039,
+        "cost_usd": 0.6592157399999999
+    }
+}

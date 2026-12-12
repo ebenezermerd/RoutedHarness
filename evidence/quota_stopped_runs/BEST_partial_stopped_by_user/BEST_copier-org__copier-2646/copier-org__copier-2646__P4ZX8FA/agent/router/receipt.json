@@ -1,0 +1,41 @@
+{
+  "type": "receipt",
+  "policy_version": "1.0.0",
+  "engine": "rules",
+  "llm_calls": 12,
+  "model_switches": 1,
+  "compactions": 0,
+  "model_mix": {
+    "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "calls": 8,
+      "cost": 0.0114429
+    },
+    "gdirect/gemini-4-hydrogen": {
+      "calls": 4,
+      "cost": 0.10113599999999999
+    }
+  },
+  "cost_usd": 0.1125789,
+  "cost_split_usd": {
+    "cached_input_usd": 0.0013151999999999999,
+    "uncached_input_usd": 0.1082946,
+    "output_usd": 0.0029691
+  },
+  "cache_hit_rate": 0.185219610295236,
+  "tokens": {
+    "input": 96426,
+    "output": 1125,
+    "cacheRead": 21920,
+    "cacheWrite": 0,
+    "cost": 0.1125789
+  },
+  "median_call_latency_ms": 4550,
+  "estimated_cost_if_pinned_to_baseline_usd": 0.1547205,
+  "baseline_model": "gdirect/gemini-4-hydrogen",
+  "estimate_label": "ESTIMATE: same tokens repriced at the baseline model's rates, same cache split. Not measured.",
+  "gemini3_shim_patched_parts": 88,
+  "error_turns_not_counted": 7,
+  "guard_stopped": false,
+  "guard_throttled_ms": 7781,
+  "exhausted_providers": []
+}

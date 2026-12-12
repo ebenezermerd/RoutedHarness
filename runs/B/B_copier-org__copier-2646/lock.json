@@ -1,6 +1,6 @@
 {
     "schema_version": 3,
-    "created_at": "2026-12-12T04:44:33.030189Z",
+    "created_at": "2026-12-12T07:03:39.026766Z",
     "harbor": {
         "version": "0.28.0",
         "is_editable": false
@@ -66,9 +66,12 @@
                     "version": "0.74.0"
                 },
                 "env": {
-                    "GEMINI_API_KEY": "${GEMINI_API_KEY}",
                     "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
                     "ROUTER_OUT_DIR": "/logs/agent/router",
+                    "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                    "GEMINI_API_KEY_2": "${GEMINI_API_KEY_2}",
+                    "GEMINI_API_KEY_3": "${GEMINI_API_KEY_3}",
+                    "GEMINI_API_KEY_4": "${GEMINI_API_KEY_4}",
                     "ROUTER_MODE": "observe"
                 },
                 "mcp_servers": []

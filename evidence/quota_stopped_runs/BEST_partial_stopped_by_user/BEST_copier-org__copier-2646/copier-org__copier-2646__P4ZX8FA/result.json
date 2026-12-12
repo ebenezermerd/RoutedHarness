@@ -1,0 +1,148 @@
+{
+    "schema_version": 1,
+    "id": "e43c71a2-31ce-48cf-b010-5cae829ec9d4",
+    "task_name": "swe-rebench/copier-org__copier-2646",
+    "trial_name": "copier-org__copier-2646__P4ZX8FA",
+    "trial_uri": "file:///Users/erm/Developer/RoutedHarness/runs/BEST/BEST_copier-org__copier-2646/copier-org__copier-2646__P4ZX8FA",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "copier-org__copier-2646",
+        "ref": "latest"
+    },
+    "source": null,
+    "task_checksum": "4bee14f80da5327e02eb8c2d20117510127b29725a52c2972518605e9b3b0cdb",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/copier-org__copier-2646",
+            "ref": "latest",
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "copier-org__copier-2646__P4ZX8FA",
+        "trials_dir": "runs/BEST/BEST_copier-org__copier-2646",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 4.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harness.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "0.74.0"
+            },
+            "env": {
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
+                "ROUTER_OUT_DIR": "/logs/agent/router",
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "GEMINI_API_KEY_2": "${GEMINI_API_KEY_2}",
+                "GEMINI_API_KEY_3": "${GEMINI_API_KEY_3}",
+                "GEMINI_API_KEY_4": "${GEMINI_API_KEY_4}",
+                "ROUTER_ENGINE": "rules"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "00872f28-97f9-49a5-967d-34eb2464329a",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi-routed-harness",
+        "version": "0.74.0",
+        "model_info": {
+            "name": "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 118346,
+        "n_cache_tokens": 21920,
+        "n_output_tokens": 1125,
+        "cost_usd": 0.1125789,
+        "model_usage": {
+            "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": {
+                "n_input_tokens": 118346,
+                "n_cache_tokens": 21920,
+                "n_output_tokens": 1125,
+                "cost_usd": 0.1125789
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T10:07:12.562674Z",
+    "finished_at": "2026-12-12T10:17:52.459461Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T10:07:12.615470Z",
+        "finished_at": "2026-12-12T10:07:17.101022Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T10:07:17.101140Z",
+        "finished_at": "2026-12-12T10:09:08.066249Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T10:09:08.066881Z",
+        "finished_at": "2026-12-12T10:17:17.916363Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T10:17:18.337225Z",
+        "finished_at": "2026-12-12T10:17:41.256780Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

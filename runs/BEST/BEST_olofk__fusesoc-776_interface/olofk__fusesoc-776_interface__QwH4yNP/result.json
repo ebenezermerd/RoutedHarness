@@ -1,0 +1,148 @@
+{
+    "schema_version": 1,
+    "id": "7815c42b-7b93-4d13-8ce1-a29b5dc660fa",
+    "task_name": "swe-rebench/olofk__fusesoc-776_interface",
+    "trial_name": "olofk__fusesoc-776_interface__QwH4yNP",
+    "trial_uri": "file:///Users/erm/Developer/RoutedHarness/runs/BEST/BEST_olofk__fusesoc-776_interface/olofk__fusesoc-776_interface__QwH4yNP",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "olofk__fusesoc-776_interface",
+        "ref": "latest"
+    },
+    "source": null,
+    "task_checksum": "62fd9c4efc2c3c01c38d0979f9adb8bede0d9e3dc71062e894c2938b39ad8833",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/olofk__fusesoc-776_interface",
+            "ref": "latest",
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "olofk__fusesoc-776_interface__QwH4yNP",
+        "trials_dir": "runs/BEST/BEST_olofk__fusesoc-776_interface",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 4.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harness.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "0.74.0"
+            },
+            "env": {
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
+                "ROUTER_OUT_DIR": "/logs/agent/router",
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}",
+                "GEMINI_API_KEY_2": "${GEMINI_API_KEY_2}",
+                "GEMINI_API_KEY_3": "${GEMINI_API_KEY_3}",
+                "GEMINI_API_KEY_4": "${GEMINI_API_KEY_4}",
+                "ROUTER_ENGINE": "rules"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "841afafb-c5bd-47fb-b712-02c2b2642c5a",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi-routed-harness",
+        "version": "0.74.0",
+        "model_info": {
+            "name": "orfree/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1107449,
+        "n_cache_tokens": 716427,
+        "n_output_tokens": 10731,
+        "cost_usd": 0.666496065,
+        "model_usage": {
+            "orfree/nvidia/nemotron-3-ultra-550b-a55b:free": {
+                "n_input_tokens": 1107449,
+                "n_cache_tokens": 716427,
+                "n_output_tokens": 10731,
+                "cost_usd": 0.6664960649999999
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T10:51:47.511564Z",
+    "finished_at": "2026-12-12T11:00:45.310799Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T10:51:47.560956Z",
+        "finished_at": "2026-12-12T10:51:52.217535Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T10:51:52.217666Z",
+        "finished_at": "2026-12-12T10:53:21.440301Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T10:53:21.440869Z",
+        "finished_at": "2026-12-12T11:00:29.749111Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T11:00:30.281958Z",
+        "finished_at": "2026-12-12T11:00:34.416009Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
