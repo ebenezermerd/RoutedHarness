@@ -108,10 +108,11 @@
     "max_reference_usd_per_task": 3.0,
     "providers": {
       "orfree": {
-        "rpm": 18,
+        "rpm": 15,
         "min_interval_ms": 4000,
-        "rpd": 1000,
-        "_note": "New key on an account with 10 dollars of credit: OpenRouter documents 1000 free-model requests a day. Models must end in :free. The key also carries a 1 dollar spend cap."
+        "rpd": 50,
+        "_note": "Third OpenRouter key, free tier account (is_free_tier true): 50 free-model requests a day. since marks when this key started, so earlier calls on other keys are not counted against it.",
+        "since": "2026-12-12T10:50:00Z"
       },
       "gdirect": {
         "rpm": 4,

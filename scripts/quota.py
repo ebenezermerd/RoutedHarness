@@ -11,12 +11,14 @@ pol = json.loads((R / "plugin/policy/policy.json").read_text())["guard"]["provid
 ap = argparse.ArgumentParser(); ap.add_argument("--need", type=int, default=0); ap.add_argument("--providers", default="")
 a = ap.parse_args()
 cut = datetime.now(timezone.utc) - timedelta(hours=24); used = {p: 0 for p in pol}
+since = {p: datetime.fromisoformat(v['since'].replace('Z','+00:00')) for p, v in pol.items() if v.get('since')}
 for tp in (R / "runs").rglob("trace.jsonl"):
     for line in tp.read_text().splitlines():
         try: x = json.loads(line)
         except Exception: continue
         if x.get("type") not in ("decision", "call_error"): continue
         if datetime.fromisoformat(x["ts"].replace("Z", "+00:00")) < cut: continue
+        if datetime.fromisoformat(x['ts'].replace('Z', '+00:00')) < since.get((x.get('model_ran') or x.get('model') or '').split('/')[0], cut): continue
         m = x.get("model_ran") or x.get("model") or ""
         p = m.split("/")[0]
         if p in used: used[p] += 1 if x.get("level") != "subtask" else x.get("actual", {}).get("calls", 1)
