@@ -24,6 +24,6 @@ for id in "$@"; do
     BEST) M="$B_MODEL"; X=(--ae "ROUTER_ENGINE=${ROUTER_ENGINE:-rules}") ;;
     *) echo "unknown config $CFG"; exit 2 ;;
   esac
-  PYTHONPATH=. harbor run --agent harness.routed_pi:RoutedPi --ak version=0.74.0 --model "$M" \
+  PYTHONPATH=. harbor run --agent harness.routed_pi:RoutedPi --ak version=0.74.0 --model "$M" --agent-setup-timeout-multiplier 4 \
     -t "swe-rebench/$id" --jobs-dir "runs/$CFG" --job-name "${CFG}_${id}" -n 1 "${ENVS[@]}" "${X[@]}"
 done
