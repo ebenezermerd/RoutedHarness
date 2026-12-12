@@ -12,11 +12,7 @@ An engine is `advise(features) -> { rung, confidence, why }` (`lib/types.ts`). F
 
 ## Switch cost model
 
-`lib/cost.ts` prices the next call both ways from the live model object. Warm cache: staying reads the prefix at the cache read price. A different model cannot read that cache, so it pays to write the prefix (the cache write price, or the input price when the provider bills no write premium, which is what Pi's registry shows for Google). Cold cache: both pay to write. Then it adds expected new tokens and output. It also computes the steady state saving per call and multiplies by a payback horizon of six calls. A switch "pays" when that saving covers the extra cost now. Expected new and output tokens are running means. After each call the actual cost is logged next to the estimate. In my one multi switch local run, on an earlier Gemini Flash pool, the model change was estimated at 0.00168 USD and cost 0.00145 USD.
-
-## What a switch loses
-
-Pi drops the other model's `thoughtSignature` from earlier tool calls and turns its thinking blocks into plain text. Gemini 3 (and, per the shim, Gemini 4) then rejects the history with a 400 ("missing thought_signature"). I hit this on the first switch (`evidence/switch_probes/private_clone_mutation.jsonl`). The compatibility shim fills the documented placeholder on the next call. The provider cache is also lost: after the switch in my local run the cache read tokens were zero until the prefix was rebuilt. Tool call ids are renormalised by Pi.
+`lib/cost.ts` prices the next call both ways from the live model object. Warm cache: staying reads the prefix at the cache read price. A different model cannot read that cache, so it pays to write the prefix (the cache write price, or the input price when the provider bills no write premium, which is what Pi's registry shows for Google). Cold cache: both pay to write. Then it adds expected new tokens and output. It also computes the steady state saving per call and multiplies by a payback horizon of six calls. A switch "pays" when that saving covers the extra cost now. Expected new and output tokens are running means. After each call the actual cost is logged next to the estimate. In my one multi switch local run, on an earlier Gemini Flash pool, the model change was estimated at 0.00168 USD and cost 0.00145 USD. In the held out Best run the one switch was estimated at 0.0261 USD and cost 0.0348 USD, and it had no break even point because the new model costs more on every call (`evidence/switch_estimate_vs_actual.md`).
 
 ## Compaction
 
@@ -29,6 +25,12 @@ Not through `pi.setModel()`. I tested on Pi 0.74.0 by calling it in `turn_end`, 
 ## Signals, floors and what the engine cannot do
 
 Signals come from tool results and tool calls: failed bash commands, test failure patterns, the same file edited three times, and turns without an edit. Floors come from paths seen in the task text and in tool inputs. Text can only add a floor, never remove one. `decide()` applies the floor last.
+
+## What a switch carries over and what it drops
+
+The plugin never trims or summarises the history. After a switch the new model receives the same system prompt, tool definitions, task, assistant messages, tool calls and tool results that the old model saw. Pi's own message converter changes some of it for a different model. It drops redacted reasoning, turns plain reasoning into ordinary text, removes thought signatures from tool calls and renames tool call ids. The old model's cache is also lost, so the whole prefix is billed as fresh input (at call 9 of the Best run the cache read was 0 and the input was 22,854 tokens, see `evidence/switch_estimate_vs_actual.md`).
+
+The compatibility shim is the one place the plugin edits a request outside a subtask. When the model changes to Gemini 3 or 4, it adds the documented placeholder `skip_thought_signature_validator` to tool calls that lack a signature, because Gemini 3 returned a 400 without it. It runs in `before_provider_request` and each use is counted in `shim_patched_parts`. A fresh subtask is different: `delegate` starts a new `pi` process that receives only a written spec, none of the parent history, and returns a short result. I did not measure whether answers got worse because reasoning is dropped.
 
 ## Pinned platform
 

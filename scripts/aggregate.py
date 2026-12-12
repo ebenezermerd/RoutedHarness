@@ -124,11 +124,20 @@ def main():
         rw, k, exc = per[(cfg, i)]
         return f"{'pass' if rw and rw >= 1 else 'fail'}, {k if k is not None else '?'} calls" + (f", {exc}" if exc else "")
     for i in ids: md.append(f"| `{i}` | " + " | ".join(c(cf, i) for cf in CONFIGS) + " |")
-    both = [i for i in ids if i in rows['A'] and i in rows['BEST']]
-    worse = [i for i in both if (reward(rows['A'][i][1]) or 0) > (reward(rows['BEST'][i][1]) or 0)]
-    md += ["", "## Where Best did worse than A", "",
-           "Tasks where both ran: " + (", ".join(f"`{i}`" for i in both) or "none") + ". A passed and Best did not on: " + (", ".join(f"`{i}`" for i in worse) or "none") + ". " +
-           "A and Best share no task that both completed, so this comparison cannot be made from these runs.", ""]
+    def cost_of(cfg, i):
+        d_, r_ = rows[cfg][i]; rc = d_ / "agent" / "router" / "receipt.json"; tp_ = d_ / "agent" / "router" / "trace.jsonl"
+        rec = json.loads(rc.read_text()) if rc.exists() else (rebuild_receipt(tp_) if tp_.exists() else None)
+        return rec["cost_usd"] if rec else None
+    md += ["", "## Where routing did worse", ""]
+    for other, name in (("A", "A (strongest pinned)"), ("B", "B (cheapest pinned)")):
+        both = [i for i in ids if i in rows[other] and i in rows["BEST"]]
+        if not both: md += [f"* Best against {name}: no task where both ran, so no comparison is possible."]; continue
+        for i in both:
+            ro = reward(rows[other][i][1]) or 0; rb = reward(rows["BEST"][i][1]) or 0
+            co, cb = cost_of(other, i), cost_of("BEST", i)
+            verdict = "Best did worse" if rb < ro else ("Best did better" if rb > ro else "same result")
+            md += [f"* Best against {name} on `{i}`: {verdict}. {name.split(' ')[0]} {'passed' if ro >= 1 else 'failed'} at {co:.4f} USD reference, Best {'passed' if rb >= 1 else 'failed'} at {cb:.4f} USD reference."]
+    md += ["", "Best's one run ended when the Google quota ran out, so its failure is not a clean loss. See FAILURES.md and KNOWN_GAPS.md.", ""]
     if problems: md += ["## Notes on the data", ""] + [f"* {p}" for p in problems] + [""]
     (ROOT / "RESULTS.md").write_text("\n".join(md) + "\n"); print("wrote RESULTS.md")
 

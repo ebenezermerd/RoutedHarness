@@ -31,9 +31,12 @@ Costs are reference spend: tokens at the published reference prices checked on 1
 | `olofk__fusesoc-776_interface` | not run | pass, 72 calls | fail, 28 calls |
 | `sigma67__ytmusicapi-909_interface` | not run | fail, 118 calls | not run |
 
-## Where Best did worse than A
+## Where routing did worse
 
-Tasks where both ran: none. A passed and Best did not on: none. A and Best share no task that both completed, so this comparison cannot be made from these runs.
+* Best against A (strongest pinned): no task where both ran, so no comparison is possible.
+* Best against B (cheapest pinned) on `olofk__fusesoc-776_interface`: Best did worse. B passed at 0.2261 USD reference, Best failed at 0.6398 USD reference.
+
+Best's one run ended when the Google quota ran out, so its failure is not a clean loss. See FAILURES.md and KNOWN_GAPS.md.
 
 ## Notes on the data
 

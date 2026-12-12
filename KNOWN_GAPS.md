@@ -22,3 +22,4 @@
 20. **Setup failures were retried.** Three B runs and one network loss are in `evidence/setup_timeouts/` and `evidence/quota_stopped_runs/`. Their retries are the runs reported.
 21. **The stream cutoff retry is unproven.** The plugin sends a follow up message when a reply is cut off. In the Best run it did not resume the work.
 22. **No fix was tried for the ytmusicapi failure.** The model ignored the task's Interface section. A rule that forces the interface names to be created could fix it, but it was not run, and adding it after seeing the failure would be tuning to a held out task.
+23. **Some early evidence was not kept.** The traces of my second local run, the `context` and `turn_start` probe outputs, and the saved output of the Gemini 400 error are not in `evidence/`. Claims 4 and 7 in `CLAIMS.md` had rested on them. Claim 4 is marked unsupported and claim 7 is withdrawn.
