@@ -86,3 +86,9 @@ test("guard: a generic quota 429 triggers rotation, other errors do not", () => 
   assert.ok(isQuotaExceeded('{"error":{"code":429,"message":"You exceeded your current quota, please check your plan"}}'));
   assert.ok(!isQuotaExceeded("500 internal error"));
 });
+
+import { isStreamCutoff } from "../plugin/lib/guard.ts";
+test("guard: a cut off stream is recognised, a quota error is not", () => {
+  assert.ok(isStreamCutoff("Incomplete JSON segment at the end"));
+  assert.ok(!isStreamCutoff("429 quota exceeded"));
+});

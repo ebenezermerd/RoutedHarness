@@ -47,3 +47,8 @@ export function keyRing(env: Record<string, string | undefined>, base: string): 
 export function isQuotaExceeded(errorMessage: string): boolean {
   return /429/.test(errorMessage ?? "") && /exceeded your current quota|RESOURCE_EXHAUSTED|free-models-per-day/i.test(errorMessage ?? "");
 }
+
+// A reply cut off mid stream. Pi's own retry list does not cover it, so the plugin asks the model to continue, a few times at most.
+export function isStreamCutoff(errorMessage: string): boolean {
+  return /incomplete json|unexpected end of json|stream (ended|closed) (early|unexpectedly)|premature close/i.test(errorMessage ?? "");
+}

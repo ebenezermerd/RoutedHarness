@@ -9,7 +9,7 @@ import { Trace } from "./lib/trace.ts";
 import { estimate, pricesOf } from "./lib/cost.ts";
 import { runChild, delegateSchema } from "./lib/subtask.ts";
 import type { Features } from "./lib/types.ts";
-import { waitMs, isDailyQuota, isQuotaExceeded, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
+import { waitMs, isDailyQuota, isQuotaExceeded, isStreamCutoff, capHit, paidRouteProblem, keyRing } from "./lib/guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const median = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0);
@@ -37,6 +37,7 @@ export default function (pi: any) {
   const ringPos: Record<string, number> = { gdirect: 0, orfree: 0 };
   // Move to the next key of the same provider (a different project has its own free quota).
   const rotateKey = (prov: string) => { const r = rings[prov]; if (!r || ringPos[prov] + 1 >= r.length) return false; ringPos[prov]++; process.env[KEYENV[prov]] = r[ringPos[prov]]; return true; };
+  let streamRetries = 0;
   let pending: any = null; const latencies: number[] = []; const records: any[] = [];
   const byModel = new Map<string, { calls: number; cost: number }>(); const tot = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 }; const split = { cached_input_usd: 0, uncached_input_usd: 0, output_usd: 0 };
 
@@ -128,7 +129,13 @@ export default function (pi: any) {
           trace.write({ type: "guard_switch", rule: "R_GUARD_PROVIDER_EXHAUSTED", exhausted: prov, to: sw.id, note: "daily quota hit, moved to the other provider" });
         } else stopRun(ctx, `daily quota exhausted for ${prov} and no other provider has room`);
       }
-      errors++; trace.write({ type: "call_error", call_attempt: calls + 1, model: sw.id, stop_reason: m.stopReason, error: String(m.errorMessage ?? "").slice(0, 2000), note: "not counted as a routed call" });
+      let retried = false;
+      if (!guardStopped && isStreamCutoff(msg) && streamRetries < 3) {
+        streamRetries++; retried = true;
+        trace.write({ type: "guard_retry", rule: "R_GUARD_STREAM_CUTOFF_RETRY", attempt: streamRetries, note: "reply was cut off mid stream, asked the model to continue" });
+        setTimeout(() => { try { pi.sendUserMessage("Your last reply was cut off. Please continue from where you stopped.", { deliverAs: "followUp" }); } catch {} }, 1500);
+      }
+      errors++; trace.write({ type: "call_error", retried, call_attempt: calls + 1, model: sw.id, stop_reason: m.stopReason, error: String(m.errorMessage ?? "").slice(0, 2000), note: "not counted as a routed call" });
       return;
     }
     const lat = t0 ? Date.now() - t0 : 0; latencies.push(lat);
