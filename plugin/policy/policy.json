@@ -97,5 +97,29 @@
   "_effort_note": "Hand set. Changing effort changes thinking tokens, so the estimate scales expected output by these factors. Measured drift is reported in RESULTS.md.",
   "effort_change_applies_mid_run": false,
   "_effort_mid_run_note": "Measured on Pi 0.74.0: pi.setThinkingLevel() inside a running prompt did not reach the request for several calls. Until that changes, effort is set at the start of a prompt and for sub-tasks, and the estimate does not price mid run effort changes.",
-  "_cost_note": "Ceiling is on REFERENCE spend (tokens at published prices). Real spend is zero on the free routes."
+  "_cost_note": "Ceiling is on REFERENCE spend (tokens at published prices). Real spend is zero on the free routes.",
+  "guard": {
+    "_why": "Keeps the run inside free limits and off paid routes. Real spend must stay zero.",
+    "free_providers": {
+      "gdirect": true,
+      "orfree": true
+    },
+    "max_calls_per_task": 150,
+    "max_reference_usd_per_task": 3.0,
+    "providers": {
+      "orfree": {
+        "rpm": 15,
+        "min_interval_ms": 4000,
+        "rpd": 45,
+        "_note": "OpenRouter free models: 20 per minute and 50 per day reported by the tutors, kept below"
+      },
+      "gdirect": {
+        "rpm": 8,
+        "min_interval_ms": 6000,
+        "rpd": 150,
+        "_note": "Gemini 4 Hydrogen free tier limits not published to me: conservative guess, to be corrected from the first 429"
+      }
+    },
+    "on_daily_quota": "switch to the other provider if it has room, otherwise stop the run cleanly"
+  }
 }

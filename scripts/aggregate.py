@@ -54,13 +54,13 @@ def main():
     stats = {}
     for cfg in CONFIGS:
         passed = 0; cost = 0.0; cs = dict(cached_input_usd=0.0, uncached_input_usd=0.0, output_usd=0.0)
-        calls = []; wall = []; sw = 0; tokens = dict(input=0, cacheRead=0, cacheWrite=0, output=0); n_calls = 0
+        stops = 0; calls = []; wall = []; sw = 0; tokens = dict(input=0, cacheRead=0, cacheWrite=0, output=0); n_calls = 0
         for i, (d, r) in rows[cfg].items():
             rw = reward(r); ok = rw is not None and rw >= 1.0; passed += ok
             rc = d / "agent" / "router" / "receipt.json"
             rec = json.loads(rc.read_text()) if rc.exists() else None
             if rec is None: problems.append(f"{cfg}/{i}: no receipt.json (cost split unavailable)"); continue
-            cost += rec["cost_usd"]; sw += rec["model_switches"]; n_calls += rec["llm_calls"]
+            cost += rec["cost_usd"]; sw += rec["model_switches"]; n_calls += rec["llm_calls"]; stops += 1 if rec.get("guard_stopped") else 0
             for k in cs: cs[k] += rec["cost_split_usd"][k]
             for k in tokens: tokens[k] += rec["tokens"][k]
             tp = d / "agent" / "router" / "trace.jsonl"
@@ -73,7 +73,7 @@ def main():
             if w is not None: wall.append(w)
         denom = tokens["input"] + tokens["cacheRead"] + tokens["cacheWrite"]
         stats[cfg] = dict(passed=passed, cost=cost, cs=cs, hit=(tokens["cacheRead"] / denom if denom else 0), lat=statistics.median(calls) if calls else None,
-                          wall=statistics.median(wall) if wall else None, sw=sw, calls=n_calls)
+                          wall=statistics.median(wall) if wall else None, sw=sw, calls=n_calls, stops=stops)
     if problems: print("NOT WRITING RESULTS.md:\n  " + "\n  ".join(problems)); sys.exit(1)
     S = stats
     cell = lambda f: " | ".join(f(S[c]) for c in CONFIGS)
@@ -87,7 +87,10 @@ def main():
            "| Cache hit rate | " + cell(lambda s: f"{s['hit']*100:.1f}%") + " |",
            "| Median latency per LLM call (ms) | " + cell(lambda s: f"{s['lat']:.0f}" if s["lat"] is not None else "not recorded") + " |",
            "| Median wall clock per task (s) | " + cell(lambda s: f"{s['wall']:.0f}" if s["wall"] is not None else "not recorded") + " |",
-           "| Model switches | " + cell(lambda s: str(s["sw"])) + " |", "",
+           "| Model switches | " + cell(lambda s: str(s["sw"])) + " |",
+           "| Runs stopped by the limit guard | " + cell(lambda s: str(s["stops"])) + " |",
+           "| Actual spend (USD) | 0.00 | 0.00 | 0.00 |", "",
+           "Costs above are reference spend: tokens at the published prices checked on 12 December 2026, not money paid. Actual spend was zero on both free routes.", "",
            "## Where Best did worse than A", ""]
     worse = [i for i in ids if (reward(rows['A'][i][1]) or 0) > (reward(rows['BEST'][i][1]) or 0)]
     md.append("Tasks A passed and Best did not: " + (", ".join(f"`{i}`" for i in worse) if worse else "none") + ".")

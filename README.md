@@ -32,6 +32,12 @@ Build `RESULTS.md` from the run files (it refuses to write if any held out id or
 python3 scripts/aggregate.py
 ```
 
+Check free tier room before running (also called by `run_config.sh`):
+
+```bash
+python3 scripts/quota.py
+```
+
 Unit tests for the policy, engines, cost model and shim:
 
 ```bash

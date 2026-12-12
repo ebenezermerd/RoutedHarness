@@ -53,3 +53,24 @@ test("the Gemini 3 shim only fills a missing signature on function calls", () =>
   assert.equal(r.patched, 1);
   assert.equal(gemini3Shim(p, { id: "claude-sonnet" }).patched, 0);
 });
+
+import { waitMs, isDailyQuota, capHit, paidRouteProblem } from "../plugin/lib/guard.ts";
+test("guard: per minute limit makes the next request wait", () => {
+  const now = 100_000; const h = [now - 3000, now - 2000, now - 1000];
+  assert.ok(waitMs(h, { rpm: 3 }, now) > 55_000);
+  assert.equal(waitMs(h, { rpm: 10 }, now), 0);
+  assert.ok(waitMs(h, { min_interval_ms: 5000 }, now) >= 4000);
+});
+test("guard: a daily quota 429 is recognised, a short retry is not", () => {
+  assert.ok(isDailyQuota('429 {"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","retryDelay":"13439s"}'));
+  assert.ok(!isDailyQuota('429 rate limit exceeded, retryDelay":"20s"'));
+});
+test("guard: caps stop a runaway task", () => {
+  assert.ok(capHit(150, 0, { max_calls_per_task: 150, max_reference_usd_per_task: 3 }));
+  assert.ok(capHit(5, 3.2, { max_calls_per_task: 150, max_reference_usd_per_task: 3 }));
+  assert.equal(capHit(5, 0.1, { max_calls_per_task: 150, max_reference_usd_per_task: 3 }), null);
+});
+test("guard: a paid provider on the ladder is refused", () => {
+  assert.ok(paidRouteProblem([{ model: "openai/gpt-x" }], { gdirect: true, orfree: true }));
+  assert.equal(paidRouteProblem([{ model: "gdirect/gemini-4-hydrogen" }], { gdirect: true, orfree: true }), null);
+});

@@ -9,6 +9,7 @@ import { Trace } from "./lib/trace.ts";
 import { estimate, pricesOf } from "./lib/cost.ts";
 import { runChild, delegateSchema } from "./lib/subtask.ts";
 import type { Features } from "./lib/types.ts";
+import { waitMs, isDailyQuota, capHit, paidRouteProblem } from "./lib/guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const median = (a: number[]) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : 0);
@@ -28,6 +29,9 @@ export default function (pi: any) {
   let cur = policy.start_rung as number; let started = false;
   let calls = 0, callsSinceSwitch = 99, spend = 0, switches = 0, lastEnd = 0, t0 = 0, promptChars = 0;
   let signalsActive = 0, rungChangedAt = 0, errors = 0, prefix = 0, prevPrefix = 0, newMean = 1500, outMean = 400, compactions = 0, shimPatched = 0;
+  const G = policy.guard; const hist: Record<string, number[]> = {}; const exhausted = new Set<string>(); let guardStopped = false; let throttledMs = 0;
+  const provOf = (rung: number) => L[rung].model.split("/")[0];
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   let pending: any = null; const latencies: number[] = []; const records: any[] = [];
   const byModel = new Map<string, { calls: number; cost: number }>(); const tot = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 }; const split = { cached_input_usd: 0, uncached_input_usd: 0, output_usd: 0 };
 
@@ -39,6 +43,12 @@ export default function (pi: any) {
   });
   const out = (ctx: any) => process.env.ROUTER_OUT_DIR || join(ctx.cwd ?? process.cwd(), ".pi-router");
 
+  const stopRun = (ctx: any, reason: string) => {
+    if (guardStopped) return; guardStopped = true;
+    trace?.write({ type: "guard_stop", reason, calls, reference_usd: tot.cost, note: "run stopped by the guard, not by the model" });
+    try { ctx.abort(); } catch {}
+  };
+
   pi.on("session_start", async (_e: any, ctx: any) => {
     trace = new Trace(out(ctx), `${Date.now().toString(36)}`);
     sig = new Signals(policy.floors, policy.signals);
@@ -48,6 +58,8 @@ export default function (pi: any) {
   // Level 1a: first call of the prompt. Install the private model clone and pick the start rung.
   pi.on("before_agent_start", async (e: any, ctx: any) => {
     if (started || !enabled) return;
+    const startProv = ctx.model?.provider as string; const probe = observe ? (G.free_providers[startProv] ? null : `provider ${startProv} is not on the free list`) : paidRouteProblem(L, G.free_providers);
+    if (probe) { stopRun(ctx, `paid route refused: ${probe}`); return; }
     started = true; promptChars = (e.prompt ?? "").length; sig.noteText(e.prompt ?? "");
     pinned = ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : null;
     if (observe) { pending = { call: 0, level: "call", engine: { name: "none", inputs: {}, output: {} }, policy: { version: policy.version, rule: "OBSERVE_ONLY", applied: false, trail: [] }, estimate: null, model: pinned, effort: pi.getThinkingLevel() }; return; }
@@ -69,8 +81,15 @@ export default function (pi: any) {
     sig.onToolResult(e.toolName, !!e.isError, text);
   });
 
-  pi.on("before_provider_request", (e: any) => {
-    if (!enabled) return;
+  pi.on("before_provider_request", async (e: any, ctx: any) => {
+    if (!enabled || guardStopped) return;
+    const prov = (ctx.model?.provider ?? "") as string;
+    const hit = capHit(calls, tot.cost, G);
+    if (hit) { stopRun(ctx, hit); return; }
+    if (exhausted.has(prov) && (observe || !L.some((r: any, i: number) => !exhausted.has(provOf(i))))) { stopRun(ctx, `daily quota exhausted for ${prov}`); return; }
+    const h = (hist[prov] ??= []); const w = waitMs(h, G.providers?.[prov], Date.now());
+    if (w > 0) { throttledMs += w; if (pending) pending.throttled_ms = w; await sleep(w); }
+    h.push(Date.now()); if (h.length > 200) h.splice(0, h.length - 200);
     t0 = Date.now();
     if (observe) return;
     if (!sw.live) return;
@@ -93,6 +112,15 @@ export default function (pi: any) {
     if (!enabled || !pending) return;
     const m = e.message; const u = m?.usage ?? {}; const cost = u.cost?.total ?? 0;
     if (m?.stopReason === "error" || m?.stopReason === "aborted") {
+      const msg = String(m.errorMessage ?? ""); const prov = String(sw.live?.provider ?? ctx.model?.provider ?? "");
+      if (isDailyQuota(msg)) {
+        exhausted.add(prov);
+        const alt = L.findIndex((r: any, i: number) => !exhausted.has(provOf(i)));
+        if (!observe && alt >= 0 && sw.live) {
+          const tgt = modelOf(ctx, alt); if (tgt) { sw.apply(tgt); cur = alt; rungChangedAt = calls; switches++; callsSinceSwitch = 0; }
+          trace.write({ type: "guard_switch", rule: "R_GUARD_PROVIDER_EXHAUSTED", exhausted: prov, to: sw.id, note: "daily quota hit, moved to the other provider" });
+        } else stopRun(ctx, `daily quota exhausted for ${prov} and no other provider has room`);
+      }
       errors++; trace.write({ type: "call_error", call_attempt: calls + 1, model: sw.id, stop_reason: m.stopReason, error: String(m.errorMessage ?? "").slice(0, 300), note: "not counted as a routed call" });
       return;
     }
@@ -120,6 +148,7 @@ export default function (pi: any) {
         lastEst = estimate(curModel, tgt, { prefixTokens: prefix, newTokens: newMean, outTokens: outMean, warm: warm(curModel), horizon: policy.no_switch.payback_horizon_calls, sameModel: same, outScale: policy.effort_change_applies_mid_run ? (policy.effort_output_multiplier[L[to].effort] ?? 1) / (policy.effort_output_multiplier[L[cur].effort] ?? 1) : 1 });
         return { pays: lastEst.pays, extra: lastEst.extra_now_usd, sameModel: same };
       } });
+    if (d.applied && exhausted.has(provOf(d.to_rung))) { d.applied = false; d.to_rung = cur; d.rule = "R_GUARD_PROVIDER_EXHAUSTED"; d.trail.push("target provider is out of daily quota"); }
     const next: any = { call: calls + 1, level: "call", engine: { name: engine.name, inputs: features("call"), output: adv }, policy: { version: policy.version, ...d }, estimate: lastEst };
     if (d.applied) {
       const tgt = modelOf(ctx, d.to_rung);
@@ -147,7 +176,7 @@ export default function (pi: any) {
       model_mix: Object.fromEntries([...byModel.entries()].map(([k, v]) => [k, v])), cost_usd: tot.cost, cost_split_usd: { ...split }, cache_hit_rate: denom ? tot.cacheRead / denom : 0,
       tokens: { ...tot }, median_call_latency_ms: median(latencies),
       estimated_cost_if_pinned_to_baseline_usd: stayCost, baseline_model: policy.baseline_model_for_receipt, estimate_label: "ESTIMATE: same tokens repriced at the baseline model's rates, same cache split. Not measured.",
-      gemini3_shim_patched_parts: shimPatched, error_turns_not_counted: errors };
+      gemini3_shim_patched_parts: shimPatched, error_turns_not_counted: errors, guard_stopped: guardStopped, guard_throttled_ms: throttledMs, exhausted_providers: [...exhausted] };
   };
   let lastReceiptCalls = -1;
   const finish = (ctx: any) => { if (!trace || !calls) return; const r = receipt(ctx); if (calls !== lastReceiptCalls) { trace.write(r); lastReceiptCalls = calls; } trace.json("receipt.json", r); return r; };

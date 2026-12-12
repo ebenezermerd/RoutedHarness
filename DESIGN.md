@@ -16,7 +16,7 @@ An engine is `advise(features) -> { rung, confidence, why }` (`lib/types.ts`). F
 
 ## What a switch loses
 
-Pi drops the other model's `thoughtSignature` from earlier tool calls and turns its thinking blocks into plain text. Gemini 3 then rejects the history with a 400 ("missing thought_signature"). I hit this on the first switch (`evidence/switch_probes/private_clone_mutation.jsonl`). The compatibility shim fills the documented placeholder on the next call. The provider cache is also lost: after the switch in my local run the cache read tokens were zero until the prefix was rebuilt. Tool call ids are renormalised by Pi.
+Pi drops the other model's `thoughtSignature` from earlier tool calls and turns its thinking blocks into plain text. Gemini 3 (and, per the shim, Gemini 4) then rejects the history with a 400 ("missing thought_signature"). I hit this on the first switch (`evidence/switch_probes/private_clone_mutation.jsonl`). The compatibility shim fills the documented placeholder on the next call. The provider cache is also lost: after the switch in my local run the cache read tokens were zero until the prefix was rebuilt. Tool call ids are renormalised by Pi.
 
 ## Compaction
 

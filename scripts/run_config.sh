@@ -10,7 +10,11 @@ cd "$(dirname "$0")/.."
 A_MODEL="gdirect/gemini-4-hydrogen"                          # strongest in the pool, Google direct
 B_MODEL="orfree/nvidia/nemotron-3-ultra-550b-a55b:free"      # cheapest in the pool, OpenRouter free
 ENVS=(--ae "GEMINI_API_KEY=${GEMINI_API_KEY:?}" --ae "OPENROUTER_API_KEY=${OPENROUTER_API_KEY:?}" --ae "ROUTER_OUT_DIR=/logs/agent/router")
+NEED="${EXPECTED_CALLS_PER_TASK:-40}"
 for id in "$@"; do
+  case "$CFG" in A) PV=gdirect ;; B) PV=orfree ;; BEST) PV=gdirect,orfree ;; esac
+  # Guard 1 of 3: do not start a task if a provider's free daily budget cannot cover a typical task.
+  if [ "${QUOTA_OVERRIDE:-0}" != "1" ]; then python3 scripts/quota.py --need "$NEED" --providers "$PV" || exit 3; fi
   case "$CFG" in
     A)    M="$A_MODEL"; X=(--ae ROUTER_MODE=observe) ;;
     B)    M="$B_MODEL"; X=(--ae ROUTER_MODE=observe) ;;

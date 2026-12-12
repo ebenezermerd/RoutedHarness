@@ -1,0 +1,35 @@
+// Limit and price guard. Pure functions so they can be unit tested.
+export type ProviderLimits = { rpm?: number; min_interval_ms?: number; rpd?: number };
+
+// How long to wait before the next request to a provider so its per minute limits are respected.
+export function waitMs(history: number[], lim: ProviderLimits | undefined, now: number): number {
+  if (!lim) return 0;
+  const recent = history.filter((t) => now - t < 60_000);
+  const gap = lim.min_interval_ms && recent.length ? Math.max(0, recent[recent.length - 1] + lim.min_interval_ms - now) : 0;
+  const perMin = lim.rpm && recent.length >= lim.rpm ? Math.max(0, recent[recent.length - lim.rpm] + 60_000 - now) : 0;
+  return Math.max(gap, perMin);
+}
+
+// A 429 that will not clear soon (a daily quota) must stop the run, not be retried.
+export function isDailyQuota(errorMessage: string): boolean {
+  const m = errorMessage ?? "";
+  if (/per ?day|PerDay|requests_per_day|daily|free_tier_requests"?\W/i.test(m) && /429|quota|rate/i.test(m)) {
+    const r = m.match(/retryDelay\\*"?:?\s*\\*"?(\d+)s/); // e.g. "retryDelay":"13439s"
+    if (!r || Number(r[1]) >= 600) return true;
+  }
+  const r2 = m.match(/retryDelay\\*"?:?\s*\\*"?(\d+)s/);
+  return !!r2 && Number(r2[1]) >= 900;
+}
+
+export type Caps = { max_calls_per_task: number; max_reference_usd_per_task: number };
+export function capHit(calls: number, referenceUsd: number, caps: Caps): string | null {
+  if (calls >= caps.max_calls_per_task) return `max_calls_per_task ${caps.max_calls_per_task} reached`;
+  if (referenceUsd >= caps.max_reference_usd_per_task) return `max_reference_usd_per_task ${caps.max_reference_usd_per_task} reached`;
+  return null;
+}
+
+// Paid routes are refused outright: every provider in the ladder must be on the free list.
+export function paidRouteProblem(ladder: { model: string }[], freeProviders: Record<string, boolean>): string | null {
+  for (const r of ladder) { const p = r.model.split("/")[0]; if (!freeProviders[p]) return `provider ${p} is not on the free list`; }
+  return null;
+}

@@ -13,3 +13,6 @@
 11. **No injection test.** I did not test whether task text can move either engine. Floors cannot be lowered by text, but text can raise the tier.
 12. **Pi default model on this machine.** My probes changed `~/.pi/agent/settings.json`. I could not restore it here.
 13. **Sim Hours.** The interim scored 60 of 100. Its feedback on weak spots is in `interim/`.
+14. **The guard's daily limits are partly guesses.** OpenRouter's 20 a minute and 50 a day come from the tutors' guide. I do not know the free limits of Gemini 4 Hydrogen on my key, so `gdirect` is set to a conservative 8 a minute and 150 a day until a 429 tells me otherwise.
+15. **The host preflight sees only traces in `runs/`.** Calls I made in local tests, or by anyone else on the same key, are not counted, so it can undercount.
+16. **A guard stop is not a model failure.** It ends a task early. It is reported separately in `RESULTS.md`, but the task still counts as not passed.
